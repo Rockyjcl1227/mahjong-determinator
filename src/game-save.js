@@ -1,0 +1,61 @@
+export const SAVE_KEY = "akagi-arena:halfgame:v2";
+
+function validAction(action) {
+  return action && typeof action === "object"
+    && ["discard", "win", "kan", "call", "pass"].includes(action.type);
+}
+
+export function createSession(seed, qijia, autoplay = false) {
+  return {
+    version: 2,
+    seed: Number(seed) >>> 0,
+    qijia: Number(qijia) & 3,
+    actions: [],
+    autoplay: Boolean(autoplay),
+    startedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function loadSession(storage) {
+  try {
+    const session = JSON.parse(storage?.getItem(SAVE_KEY) || "null");
+    if (!session || session.version !== 2) return null;
+    if (!Number.isInteger(session.seed) || !Number.isInteger(session.qijia)) return null;
+    if (!Array.isArray(session.actions) || session.actions.length > 2000) return null;
+    if (!session.actions.every(validAction)) return null;
+    return {
+      ...session,
+      seed: session.seed >>> 0,
+      qijia: session.qijia & 3,
+      autoplay: Boolean(session.autoplay),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function persistSession(storage, session) {
+  if (!storage || !session) return;
+  try {
+    session.updatedAt = new Date().toISOString();
+    storage.setItem(SAVE_KEY, JSON.stringify(session));
+  } catch {
+    // The game remains playable when storage is unavailable (for example, strict privacy mode).
+  }
+}
+
+export function recordAction(storage, session, action) {
+  if (!validAction(action)) return false;
+  session.actions.push(JSON.parse(JSON.stringify(action)));
+  persistSession(storage, session);
+  return true;
+}
+
+export function clearSession(storage) {
+  try {
+    storage?.removeItem(SAVE_KEY);
+  } catch {
+    // Ignore unavailable browser storage.
+  }
+}

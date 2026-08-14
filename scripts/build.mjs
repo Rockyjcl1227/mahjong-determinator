@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 
 await mkdir("dist", { recursive: true });
@@ -14,11 +14,13 @@ await build({
   legalComments: "eof",
 });
 
-const [html, css, javascript, socialCard] = await Promise.all([
+const tileNames = (await readdir("public/tiles")).filter((name) => name.endsWith(".png"));
+const [html, css, javascript, socialCard, tileEntries] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("styles.css", "utf8"),
   readFile("dist/game-app.js", "utf8"),
-  readFile("public/og.png"),
+  readFile("public/og-v2.png"),
+  Promise.all(tileNames.map(async (name) => [name, (await readFile(`public/tiles/${name}`)).toString("base64")])),
 ]);
 
 const workerSource = `
@@ -26,6 +28,7 @@ const HTML = ${JSON.stringify(html)};
 const CSS = ${JSON.stringify(css)};
 const JAVASCRIPT = ${JSON.stringify(javascript.replace(/\n\/\/# sourceMappingURL=.*$/, ""))};
 const SOCIAL_CARD = ${JSON.stringify(socialCard.toString("base64"))};
+const TILE_ASSETS = ${JSON.stringify(Object.fromEntries(tileEntries))};
 
 function response(request, body, contentType, cacheControl = "public, max-age=3600") {
   return new Response(request.method === "HEAD" ? null : body, {
@@ -53,7 +56,11 @@ export default {
     }
     if (url.pathname === "/styles.css") return response(request, CSS, "text/css; charset=utf-8");
     if (url.pathname === "/dist/game-app.js") return response(request, JAVASCRIPT, "text/javascript; charset=utf-8");
-    if (url.pathname === "/public/og.png") return response(request, decodeBase64(SOCIAL_CARD), "image/png", "public, max-age=86400");
+    if (url.pathname === "/public/og-v2.png") return response(request, decodeBase64(SOCIAL_CARD), "image/png", "public, max-age=86400");
+    if (url.pathname.startsWith("/public/tiles/")) {
+      const name = url.pathname.slice("/public/tiles/".length);
+      if (TILE_ASSETS[name]) return response(request, decodeBase64(TILE_ASSETS[name]), "image/png", "public, max-age=604800, immutable");
+    }
     return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   },
 };

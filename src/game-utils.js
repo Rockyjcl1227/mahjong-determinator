@@ -34,6 +34,17 @@ export function tileName(code = "") {
   return `${tile[1] === "0" ? "赤" : ""}${number}${suitName}`;
 }
 
+export function tileAsset(code = "") {
+  const tile = bareTile(code);
+  const suit = tile[0];
+  const number = tile[1];
+  if (suit === "m") return `/public/tiles/Man${number === "0" ? "5-Dora" : number}.png`;
+  if (suit === "p") return `/public/tiles/Pin${number === "0" ? "5-Dora" : number}.png`;
+  if (suit === "s") return `/public/tiles/Sou${number === "0" ? "5-Dora" : number}.png`;
+  const honors = { "1": "Ton", "2": "Nan", "3": "Shaa", "4": "Pei", "5": "Haku", "6": "Hatsu", "7": "Chun" };
+  return `/public/tiles/${honors[number] || "Blank"}.png`;
+}
+
 export function isRed(code = "") {
   return bareTile(code)[1] === "0";
 }
@@ -124,4 +135,3 @@ export function actionText(event, model) {
   if (event.pingju) return event.pingju.name || "荒牌流局";
   return "牌局进行中";
 }
-
