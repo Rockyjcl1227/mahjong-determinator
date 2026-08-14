@@ -1,0 +1,62 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { build } from "esbuild";
+
+await mkdir("dist", { recursive: true });
+await mkdir("dist/server", { recursive: true });
+await build({
+  entryPoints: ["src/game-app.js"],
+  outfile: "dist/game-app.js",
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: ["es2020"],
+  sourcemap: true,
+  legalComments: "eof",
+});
+
+const [html, css, javascript, socialCard] = await Promise.all([
+  readFile("index.html", "utf8"),
+  readFile("styles.css", "utf8"),
+  readFile("dist/game-app.js", "utf8"),
+  readFile("public/og.png"),
+]);
+
+const workerSource = `
+const HTML = ${JSON.stringify(html)};
+const CSS = ${JSON.stringify(css)};
+const JAVASCRIPT = ${JSON.stringify(javascript.replace(/\n\/\/# sourceMappingURL=.*$/, ""))};
+const SOCIAL_CARD = ${JSON.stringify(socialCard.toString("base64"))};
+
+function response(request, body, contentType, cacheControl = "public, max-age=3600") {
+  return new Response(request.method === "HEAD" ? null : body, {
+    headers: {
+      "content-type": contentType,
+      "cache-control": cacheControl,
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+    },
+  });
+}
+
+function decodeBase64(value) {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      return response(request, HTML.replaceAll("__SITE_ORIGIN__", url.origin), "text/html; charset=utf-8", "no-cache");
+    }
+    if (url.pathname === "/styles.css") return response(request, CSS, "text/css; charset=utf-8");
+    if (url.pathname === "/dist/game-app.js") return response(request, JAVASCRIPT, "text/javascript; charset=utf-8");
+    if (url.pathname === "/public/og.png") return response(request, decodeBase64(SOCIAL_CARD), "image/png", "public, max-age=86400");
+    return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  },
+};
+`;
+
+await writeFile("dist/server/index.js", workerSource);

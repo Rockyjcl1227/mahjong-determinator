@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071a16" />
+    <meta name="description" content="支持 M.LEAGUE 规则、三家独立麻将 AI 与实时战术建议的四人立直麻将网页游戏。" />
+    <meta property="og:title" content="AKAGI ARENA · M.LEAGUE AI 麻将" />
+    <meta property="og:description" content="在完整东南战中对阵三家麻将 AI，并获得实时牌效与防守建议。" />
+    <meta property="og:image" content="__SITE_ORIGIN__/public/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AKAGI ARENA · M.LEAGUE AI 麻将" />
+    <meta name="twitter:description" content="在完整东南战中对阵三家麻将 AI，并获得实时牌效与防守建议。" />
+    <meta name="twitter:image" content="__SITE_ORIGIN__/public/og.png" />
+    <title>AKAGI ARENA · M.LEAGUE AI 麻将</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark">A</div>
+        <div>
+          <h1>AKAGI <span>ARENA</span></h1>
+          <p>M.LEAGUE RULE · 4P RIICHI · AI TABLE</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="system-state"><i></i><span>本地牌局引擎在线</span></div>
+        <button class="text-button" id="rulesButton">M.LEAGUE 规则</button>
+        <button class="primary-small" id="newGameButton">新半庄</button>
+      </div>
+    </header>
+
+    <main class="game-shell">
+      <section class="match-strip" aria-label="牌局状态">
+        <div class="round-identity">
+          <span class="overline">CURRENT HAND</span>
+          <strong id="roundLabel">准备开局</strong>
+          <small id="eventLabel">牌山正在洗牌</small>
+        </div>
+        <div class="match-stat"><span>本场</span><b id="honbaValue">0</b></div>
+        <div class="match-stat"><span>供托</span><b id="riichiValue">0</b></div>
+        <div class="match-stat"><span>余牌</span><b id="wallValue">70</b></div>
+        <div class="dora-stat"><span>宝牌指示</span><div id="doraTiles"></div></div>
+        <label class="speed-control">速度
+          <select id="speedSelect" aria-label="AI 打牌速度">
+            <option value="0.25">高速</option>
+            <option value="0.7" selected>标准</option>
+            <option value="1.5">慢速</option>
+          </select>
+        </label>
+      </section>
+
+      <div class="play-layout">
+        <section class="table-column">
+          <div class="mahjong-stage" id="mahjongStage" aria-live="polite"></div>
+          <div class="decision-dock" id="decisionDock"></div>
+        </section>
+
+        <aside class="analysis-rail">
+          <section class="rail-card coach-card">
+            <div class="rail-heading">
+              <div><span class="overline">AI COACH</span><h2>赤木战术台</h2></div>
+              <label class="switch"><input type="checkbox" id="adviceToggle" checked /><span></span></label>
+            </div>
+            <div id="coachContent"></div>
+          </section>
+
+          <section class="rail-card ai-roster-card">
+            <div class="rail-heading compact">
+              <div><span class="overline">OPPONENT MODELS</span><h2>三家独立 AI</h2></div>
+              <span class="live-chip">3 ACTIVE</span>
+            </div>
+            <div id="aiRoster" class="ai-roster"></div>
+            <p class="microcopy">当前对局使用规则搜索 AI：会计算向听、受入、役值、立直和对立直危险度。训练中的神经网络检查点将在校准后接入。</p>
+          </section>
+
+          <section class="rail-card control-card">
+            <div class="control-row">
+              <div><span class="overline">SPECTATE MODE</span><strong>AI 托管自家</strong></div>
+              <label class="switch"><input type="checkbox" id="autoplayToggle" /><span></span></label>
+            </div>
+            <p>打开后可观看四家 AI 自动完成半庄；关闭时随时接管。</p>
+          </section>
+
+          <section class="rail-card log-card">
+            <div class="rail-heading compact"><div><span class="overline">TABLE LOG</span><h2>最近动作</h2></div></div>
+            <ol id="eventLog" class="event-log"></ol>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div class="result-overlay" id="resultOverlay" hidden></div>
+
+    <dialog id="rulesDialog" class="rules-dialog">
+      <button class="dialog-close" id="rulesClose" aria-label="关闭规则">×</button>
+      <span class="overline">OFFICIAL TABLE PROFILE</span>
+      <h2>M.LEAGUE 对局规则</h2>
+      <p>本桌按照 M.LEAGUE 公开竞赛规则配置。线下裁判相关的罚则不属于网页自动牌局范围。</p>
+      <ul id="ruleFacts"></ul>
+      <a href="https://m-league.jp/about/" target="_blank" rel="noreferrer">查看 M.LEAGUE 官方规则原文 ↗</a>
+    </dialog>
+
+    <script src="./dist/game-app.js" defer></script>
+  </body>
+</html>

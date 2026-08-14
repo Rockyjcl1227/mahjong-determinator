@@ -1,0 +1,19 @@
+{
+  "name": "akagi-defense-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Riichi Mahjong opponent-belief and defense analysis MVP",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@kobalab/majiang-ai": "1.1.0",
+    "@kobalab/majiang-core": "1.4.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.9"
+  }
+}

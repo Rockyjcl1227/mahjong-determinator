@@ -1,0 +1,5 @@
+numpy==2.5.2
+pymahjong==1.1.2
+riichienv==0.4.8
+scipy==1.17.1
+torch==2.13.0
