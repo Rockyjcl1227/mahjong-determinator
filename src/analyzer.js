@@ -153,7 +153,11 @@ export function estimateThreat(state, playerIndex) {
   const actionCount = player.tedashiCount + player.tsumogiriCount;
   const tedashiRate = actionCount ? player.tedashiCount / actionCount : 0.5;
   const aggression = Math.min(0.99, 0.22 + player.melds.length * 0.2 + (player.riichi ? 0.48 : 0) + tedashiRate * 0.12);
-  const estimatedHan = 1.4 + player.melds.length * 0.45 + (player.riichi ? 1.35 : 0) + state.doraMarkers.length * 0.12;
+  const doraTiles = state.doraMarkers.map(doraFromMarker);
+  const exposedDora = player.melds.reduce((total, meld) => total
+    + meld.tiles.filter((tile) => doraTiles.includes(tile)).length, 0);
+  const estimatedHan = 1.4 + player.melds.length * 0.45 + exposedDora * 0.8
+    + (player.riichi ? 1.35 : 0) + state.doraMarkers.length * 0.12;
 
   let mode = "观察";
   if (player.riichi) mode = "立直攻击";
@@ -168,18 +172,59 @@ function hasDiscard(player, tile) {
   return player.discards.some((discard) => discard.tile === tile);
 }
 
-function sujiSafe(player, tile) {
+function sujiAssessment(player, tile) {
   const index = tileIndex(tile);
-  if (index < 0 || index >= 27) return false;
+  if (index < 0 || index >= 27) return null;
   const rank = index % 9 + 1;
   const suitStart = Math.floor(index / 9) * 9;
   const discardedRanks = new Set(player.discards
     .map((discard) => tileIndex(discard.tile))
     .filter((item) => item >= suitStart && item < suitStart + 9)
     .map((item) => item % 9 + 1));
-  if (rank <= 3) return discardedRanks.has(rank + 3);
-  if (rank >= 7) return discardedRanks.has(rank - 3);
-  return discardedRanks.has(rank - 3) && discardedRanks.has(rank + 3);
+  if (rank <= 3 && discardedRanks.has(rank + 3)) {
+    return { factor: rank === 1 ? 0.48 : rank === 2 ? 0.58 : 0.66, label: `筋牌 ${rank}：两面风险下降，仍防单骑/双碰/嵌张` };
+  }
+  if (rank >= 7 && discardedRanks.has(rank - 3)) {
+    return { factor: rank === 9 ? 0.48 : rank === 8 ? 0.58 : 0.66, label: `筋牌 ${rank}：两面风险下降，仍防单骑/双碰/嵌张` };
+  }
+  if (rank >= 4 && rank <= 6) {
+    const low = discardedRanks.has(rank - 3);
+    const high = discardedRanks.has(rank + 3);
+    if (low && high) return { factor: 0.6, label: `中张两侧筋均成立，仍非现物` };
+    if (low || high) return { factor: 0.88, label: `中张仅片筋，另一侧两面仍可能成立` };
+  }
+  return null;
+}
+
+function ryanmenBranches(rank) {
+  const branches = [];
+  for (let start = 1; start <= 8; start += 1) {
+    const pair = [start, start + 1];
+    const waits = start === 1 ? [3] : start === 8 ? [7] : [start - 1, start + 2];
+    if (waits.includes(rank)) branches.push(pair);
+  }
+  return branches;
+}
+
+function wallAssessment(visible, index) {
+  const rank = index % 9 + 1;
+  const suitStart = Math.floor(index / 9) * 9;
+  const branches = ryanmenBranches(rank);
+  if (!branches.length) return null;
+  const branchStates = branches.map((branch) => Math.max(...branch.map((number) => visible[suitStart + number - 1])));
+  if (branchStates.every((count) => count >= 4)) {
+    return { factor: 0.52, label: "四枚壁封锁全部两面分支（仍防其他待形）" };
+  }
+  if (branchStates.some((count) => count >= 4)) {
+    return { factor: 0.74, label: "四枚壁封锁部分两面分支" };
+  }
+  if (branchStates.every((count) => count >= 3)) {
+    return { factor: 0.82, label: "全部两面分支处于ワンチャンス，不能当现物" };
+  }
+  if (branchStates.some((count) => count >= 3)) {
+    return { factor: 0.92, label: "仅部分ワンチャンス，安全度小幅上升" };
+  }
+  return null;
 }
 
 export function dangerForTile(state, playerIndex, rawTile) {
@@ -200,16 +245,16 @@ export function dangerForTile(state, playerIndex, rawTile) {
   } else {
     const rank = index % 9 + 1;
     shapeRisk = rank === 1 || rank === 9 ? 0.36 : rank === 2 || rank === 8 ? 0.48 : 0.59;
-    if (sujiSafe(player, tile)) {
-      shapeRisk *= 0.55;
-      reasons.push("筋牌降低两面风险");
+    const suji = sujiAssessment(player, tile);
+    if (suji) {
+      shapeRisk *= suji.factor;
+      reasons.push(suji.label);
     }
 
-    const left = rank > 1 ? visible[index - 1] : 0;
-    const right = rank < 9 ? visible[index + 1] : 0;
-    if (left === 4 || right === 4) {
-      shapeRisk *= 0.67;
-      reasons.push("邻接壁降低搭子风险");
+    const wall = wallAssessment(visible, index);
+    if (wall) {
+      shapeRisk *= wall.factor;
+      reasons.push(wall.label);
     }
 
     if (player.lastTedashi) {

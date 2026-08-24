@@ -38,3 +38,20 @@ test("replay never leaks opponent draw tiles into own hand", () => {
   assert.equal(state.ownHand.length, 14);
   assert.ok(!state.ownHand.includes("?"));
 });
+
+test("distinguishes partial middle suji from genuinely safer outer suji", () => {
+  const state = replay([
+    { type: "start_kyoku", tehais: [[], [], [], []] },
+    { type: "dahai", actor: 1, pai: "1m", tsumogiri: false },
+  ]);
+  assert.match(dangerForTile(state, 1, "4m").reasons.join(" "), /片筋/);
+});
+
+test("treats one-chance as a small discount rather than a safe tile", () => {
+  const state = replay([
+    { type: "start_kyoku", tehais: [["2m", "2m", "2m"], [], [], []] },
+  ]);
+  const danger = dangerForTile(state, 1, "1m");
+  assert.ok(danger.score > 1);
+  assert.match(danger.reasons.join(" "), /ワンチャンス/);
+});

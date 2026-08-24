@@ -6,6 +6,7 @@ import { calculateMLeagueStandings, MLeagueGame } from "../src/mleague-game.js";
 import { tileAsset, tilesFromShoupai } from "../src/game-utils.js";
 import { createSession, loadSession, recordAction, SAVE_KEY } from "../src/game-save.js";
 import { VisibleAI } from "../src/visible-ai.js";
+import { HumanPlayer } from "../src/human-player.js";
 
 test("M.LEAGUE profile disables non-league endings and enables official limits", () => {
   const rule = createMLeagueRule(Majiang);
@@ -26,6 +27,52 @@ test("drawn red five stays separate and can be discarded as tsumogiri", () => {
   const tiles = tilesFromShoupai(hand);
   assert.equal(tiles.length, 14);
   assert.deepEqual(tiles.at(-1), { code: "m0", discard: "m0_", drawn: true });
+});
+
+test("riichi draw is submitted immediately as tsumogiri on normal and recovery paths", () => {
+  const makePlayer = () => {
+    const replies = [];
+    const player = new HumanPlayer();
+    const hand = Majiang.Shoupai.fromString("m23456789p222s11m1*");
+    player._menfeng = 0;
+    player._model.lunban = 0;
+    player._model.shoupai = [hand, null, null, null];
+    player._callback = (reply) => replies.push(reply);
+    player.select_hule = () => false;
+    player.get_dapai = () => ["m1_"];
+    return { player, replies };
+  };
+
+  const normal = makePlayer();
+  normal.player.action_zimo({ l: 0, p: "m1" }, false);
+  assert.deepEqual(normal.replies, [{ dapai: "m1_" }]);
+  assert.equal(normal.player.pending, null);
+
+  const recovered = makePlayer();
+  assert.equal(recovered.player.recoverOwnTurnDecision("zimo"), true);
+  assert.deepEqual(recovered.replies, [{ dapai: "m1_" }]);
+  assert.equal(recovered.player.pending, null);
+});
+
+test("recovery routes own turns and opponent responses without showing a false wait", () => {
+  const player = new HumanPlayer();
+  const hand = Majiang.Shoupai.fromString("m23456789p222s11m1");
+  player._menfeng = 0;
+  player._model.lunban = 0;
+  player._model.shoupai = [hand, null, null, null];
+  player._callback = () => {};
+  let ownStatus = null;
+  player.queueOwnTurnDecision = (kind) => { ownStatus = kind; player.pending = { kind }; };
+  assert.equal(player.recoverTableDecision("zimo"), true);
+  assert.equal(ownStatus, "self-turn");
+
+  player.pending = null;
+  player._model.lunban = 1;
+  let response = null;
+  player.action_dapai = (payload) => { response = payload; };
+  const discard = { l: 1, p: "m6" };
+  assert.equal(player.recoverTableDecision("dapai", discard), true);
+  assert.deepEqual(response, discard);
 });
 
 test("tile art maps standard, red and honor tiles to the right assets", () => {
@@ -65,4 +112,62 @@ test("four visible AIs complete a full M.LEAGUE half-game and expose decisions",
   assert.equal(game._paipu.defen.reduce((sum, value) => sum + value, 0), 100000);
   assert.ok(game._paipu.log.flat().some((event) => event.hule || event.pingju));
   assert.ok(thoughts.some(({ thought }) => thought.type === "discard" && thought.summary));
+});
+
+test("human decision flow never loses the required discard after draws or calls", { timeout: 30000 }, () => {
+  let human;
+  let decisions = 0;
+  human = new HumanPlayer((decision) => {
+    if (!decision) return;
+    decisions += 1;
+    if (human.shoupai?.lizhi && decision.kind === "self-turn") {
+      assert.equal(decision.canWin, true, "after riichi, non-winning draws must auto-discard");
+    }
+    let action;
+    if (decision.canWin) action = { type: "win" };
+    else if (decision.kind === "response") {
+      action = decision.recommendedCall
+        ? { type: "call", meld: decision.recommendedCall }
+        : { type: "pass" };
+    } else if (decision.kind === "chankan") action = { type: "win" };
+    else action = { type: "discard", tile: decision.recommendation, riichi: Boolean(decision.recommendedRiichi) };
+    assert.equal(human.submit(action), true, `decision ${decision.kind} must remain actionable`);
+  });
+  const players = [human, new VisibleAI(), new VisibleAI(), new VisibleAI()];
+  const game = new MLeagueGame(players, null, createMLeagueRule(Majiang), "human-flow-test", { seed: 20260814 });
+  game.do_sync();
+  assert.ok(decisions > 100);
+  assert.equal(game._paipu.rank.length, 4);
+});
+
+test("every post-call legal tile remains directly submittable", { timeout: 30000 }, () => {
+  let human;
+  let postCalls = 0;
+  human = new HumanPlayer((decision) => {
+    if (!decision) return;
+    let action;
+    if (decision.canWin) action = { type: "win" };
+    else if (decision.kind === "response") {
+      action = decision.calls?.length
+        ? { type: "call", meld: decision.calls[0] }
+        : { type: "pass" };
+    } else if (decision.kind === "chankan") action = { type: "win" };
+    else {
+      if (decision.kind === "post-call") {
+        postCalls += 1;
+        assert.ok(decision.legalDiscards.length > 0, "a call must be followed by at least one legal discard");
+      }
+      action = { type: "discard", tile: decision.legalDiscards.at(-1), riichi: false };
+    }
+    assert.equal(human.submit(action), true, `${decision.kind} action must be accepted`);
+  });
+  const game = new MLeagueGame(
+    [human, new VisibleAI(), new VisibleAI(), new VisibleAI()],
+    null,
+    createMLeagueRule(Majiang),
+    "post-call-flow-test",
+    { seed: 1 },
+  );
+  game.do_sync();
+  assert.ok(postCalls > 0, "fixture must exercise at least one post-call discard");
 });
