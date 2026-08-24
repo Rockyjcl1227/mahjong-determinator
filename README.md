@@ -1,4 +1,8 @@
-# AKAGI ARENA
+# Mahjong Determinator
+
+[🎮 在线试玩](https://akagi-arena-mleague-ai.jcl666.chatgpt.site) · [📦 GitHub 源码](https://github.com/Rockyjcl1227/mahjong-determinator)
+
+> 本项目采用 AGPL-3.0 许可证。公开部署修改版本时，请同时向使用者提供对应源代码。
 
 一个可玩的四人立直麻将网页游戏。玩家可以完成整场 M.LEAGUE 规则东南战，对阵三家独立运行的麻将 AI，并选择显示实时 AI 舍牌建议或让 AI 托管自家。
 
