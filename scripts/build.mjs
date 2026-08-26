@@ -3,7 +3,9 @@ import { build } from "esbuild";
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist", { recursive: true });
-await mkdir("dist/server", { recursive: true });
+if (!process.env.VERCEL) {
+  await mkdir("dist/server", { recursive: true });
+}
 await build({
   entryPoints: ["src/game-app.js"],
   outfile: "dist/game-app.js",
@@ -76,4 +78,6 @@ export default {
 };
 `;
 
-await writeFile("dist/server/index.js", workerSource);
+if (!process.env.VERCEL) {
+  await writeFile("dist/server/index.js", workerSource);
+}
