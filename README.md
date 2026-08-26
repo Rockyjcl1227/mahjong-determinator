@@ -1,5 +1,7 @@
 # Mahjong Determinator
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-在线体验-000000?logo=vercel&logoColor=white)](https://mahjong-determinator.vercel.app)
+
 [🎮 在线试玩](https://akagi-arena-mleague-ai.jcl666.chatgpt.site) · [📦 GitHub 源码](https://github.com/Rockyjcl1227/mahjong-determinator)
 
 > 本项目采用 AGPL-3.0 许可证。公开部署修改版本时，请同时向使用者提供对应源代码。
@@ -8,7 +10,9 @@
 
 ## 直接运行
 
-需要 Node.js 20 或更高版本：
+线上生产环境已部署至 Vercel：[https://mahjong-determinator.vercel.app](https://mahjong-determinator.vercel.app)。
+
+本地运行需要 Node.js 20 或更高版本：
 
 ```bash
 npm install

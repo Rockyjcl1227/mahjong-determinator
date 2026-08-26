@@ -1,6 +1,7 @@
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 
+await rm("dist", { recursive: true, force: true });
 await mkdir("dist", { recursive: true });
 await mkdir("dist/server", { recursive: true });
 await build({
@@ -21,6 +22,15 @@ const [html, css, javascript, socialCard, tileEntries] = await Promise.all([
   readFile("dist/game-app.js", "utf8"),
   readFile("public/og-v2.png"),
   Promise.all(tileNames.map(async (name) => [name, (await readFile(`public/tiles/${name}`)).toString("base64")])),
+]);
+
+const staticHtml = html
+  .replaceAll("__SITE_ORIGIN__", "")
+  .replace("./dist/game-app.js", "./game-app.js");
+await Promise.all([
+  writeFile("dist/index.html", staticHtml),
+  writeFile("dist/styles.css", css),
+  cp("public", "dist/public", { recursive: true }),
 ]);
 
 const workerSource = `
