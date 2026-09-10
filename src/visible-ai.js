@@ -54,6 +54,85 @@ function efficientStandardDiscard(player, original) {
   return original;
 }
 
+export function chooseCautiousDiscard(candidates, context = {}) {
+  if (!candidates.length || !context.threatLevel) return null;
+  const current = candidates.find((item) => item.selected) || candidates[0];
+  const severe = context.dealerRiichi || context.riichiCount >= 2 || context.threatLevel >= 4;
+  const pushHand = context.shanten <= 0
+    && current.ev >= (severe ? 900 : 420)
+    && current.ukeire >= (severe ? 4 : 2);
+  if (pushHand && current.danger < (severe ? 8 : 13)) return null;
+
+  const bestShanten = Math.min(...candidates.map((item) => item.shanten));
+  const allowedBacktrack = severe && context.shanten > 0 ? 1 : 0;
+  const pool = candidates.filter((item) => item.shanten <= bestShanten + allowedBacktrack);
+  const dangerWeight = severe ? 110 : 72;
+  const ranked = pool.map((item) => {
+    const speedLoss = Math.max(0, item.shanten - bestShanten) * (severe ? 360 : 720);
+    const safeStockBonus = item.safeStock >= 2 && item.danger < 3.2 ? 150 : 0;
+    const valuePenalty = item.doraValue * (severe ? 18 : 34);
+    const shapeBonus = Math.min(18, item.ukeire) * (context.shanten <= 1 ? 12 : 5);
+    return {
+      ...item,
+      cautiousScore: item.danger * dangerWeight + speedLoss + valuePenalty - safeStockBonus - shapeBonus,
+    };
+  }).sort((a, b) => a.cautiousScore - b.cautiousScore || b.ev - a.ev);
+
+  const safest = ranked[0];
+  if (!safest || safest.discard === current.discard) return null;
+  const meaningfulSafetyGain = current.danger - safest.danger >= (severe ? 1.2 : 3.2);
+  return meaningfulSafetyGain ? safest.discard : null;
+}
+
+function publicThreatState(player) {
+  const opponents = (player._model?.shoupai || []).map((hand, seat) => ({ hand, seat }))
+    .filter(({ seat }) => seat !== player._menfeng);
+  const riichi = opponents.filter(({ hand }) => hand?.lizhi);
+  const openThreats = opponents.filter(({ hand }) => (hand?._fulou?.length || 0) >= 2).length;
+  return {
+    riichiCount: riichi.length,
+    dealerRiichi: riichi.some(({ seat }) => seat === 0),
+    threatLevel: riichi.length * 2 + openThreats,
+  };
+}
+
+function cautiousCounterplay(player, original, details) {
+  const threat = publicThreatState(player);
+  if (!threat.threatLevel) return { choice: original, mode: null };
+  const legal = player.get_dapai(player.shoupai) || [];
+  const dangerOf = player._suanpai.suan_weixian_all(player.shoupai._bingpai);
+  const selectedTile = clean(original).slice(0, 2);
+  const byTile = new Map(details.filter((item) => !item.m).map((item) => [normalizedTile(item.p), item]));
+  const candidates = legal.map((discard) => {
+    const tile = clean(discard).slice(0, 2);
+    const normalized = normalizedTile(tile);
+    const detail = byTile.get(normalized) || {};
+    const after = player.shoupai.clone().dapai(discard);
+    const suit = normalized[0];
+    const number = Number(normalized[1]);
+    return {
+      discard,
+      selected: tile === selectedTile,
+      shanten: Majiang.Util.xiangting(after),
+      ukeire: Number.isFinite(detail.n_tingpai) ? detail.n_tingpai : 0,
+      ev: Number.isFinite(detail.ev) ? detail.ev : 0,
+      danger: dangerOf ? dangerOf(discard) : 0,
+      safeStock: player.shoupai._bingpai[suit]?.[number] || 1,
+      doraValue: doraRetention(player, discard),
+    };
+  });
+  const alternative = chooseCautiousDiscard(candidates, {
+    ...threat,
+    shanten: Majiang.Util.xiangting(player.shoupai),
+  });
+  if (!alternative) return { choice: original, mode: null };
+  const riichi = player.allow_lizhi(player.shoupai) || [];
+  return {
+    choice: `${alternative}${riichi.includes(alternative) ? "*" : ""}`,
+    mode: threat.dealerRiichi ? "亲家立直·收束牌路" : threat.riichiCount >= 2 ? "双响威胁·优先撤退" : "保留安牌·伺机反击",
+  };
+}
+
 export class VisibleAI extends MajiangAI {
   constructor(onThought = () => {}) {
     super();
@@ -69,7 +148,9 @@ export class VisibleAI extends MajiangAI {
     const rack = tilesFromShoupai(this.shoupai);
     const details = [];
     const engineChoice = super.select_dapai(details);
-    const choice = efficientStandardDiscard(this, engineChoice);
+    const efficientChoice = efficientStandardDiscard(this, engineChoice);
+    const cautious = cautiousCounterplay(this, efficientChoice, details);
+    const choice = cautious.choice;
     if (info) info.push(...details);
     const selected = details.find((item) => !item.m && item.p === clean(choice).slice(0, 2)) || {};
     const shanten = Majiang.Util.xiangting(this.shoupai);
@@ -79,13 +160,13 @@ export class VisibleAI extends MajiangAI {
     const rackIndex = tsumogiri
       ? rack.length - 1
       : rack.findIndex((entry) => normalizedTile(entry.code) === normalizedTile(choiceTile));
-    const summary = choice.endsWith("*")
+    const summary = cautious.mode || (choice.endsWith("*")
       ? "立直判断"
       : danger >= 8
         ? "防守切换"
         : shanten <= 0
           ? "维持听牌"
-          : `${shanten} 向听推进`;
+          : `${shanten} 向听推进`);
     this.emitThought({
       type: "discard",
       choice: clean(choice),

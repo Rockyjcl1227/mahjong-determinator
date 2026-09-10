@@ -513,8 +513,8 @@ body { overflow-x:hidden; }
 /* Compact command bar beside the upper-right edge of the player's rack. */
 .table-frame > .hand-action-dock {
   position:absolute;
-  left:24px;
-  right:auto;
+  left:auto;
+  right:24px;
   top:auto;
   bottom:142px;
   width:auto;
@@ -542,6 +542,20 @@ body { overflow-x:hidden; }
 .table-frame > .hand-action-dock .action-buttons button { flex:none; }
 .seat-bottom .own-hand { padding-right:42px; }
 .seat-bottom .meld-row { right:8px; bottom:64px; }
+
+/* Keep every exposed meld inside its player's quadrant, away from the viewport edge. */
+.seat-left .meld-row {
+  left:72px;
+  top:118px;
+  transform:rotate(90deg) scale(.9);
+}
+.seat-right .meld-row {
+  right:72px;
+  top:118px;
+  transform:rotate(-90deg) scale(.9);
+}
+.seat-left .meld-row,
+.seat-right .meld-row { z-index:7; }
 .mahjong-stage.is-riichi-selecting .own-hand .mj-tile:not(:disabled) {
   box-shadow:0 0 0 3px #ff6f8b,0 12px 22px rgba(0,0,0,.4),0 0 22px rgba(255,90,126,.42);
 }
@@ -553,8 +567,8 @@ body { overflow-x:hidden; }
   .table-win-action { left:126px; bottom:60px; min-width:72px; min-height:46px; padding:6px 11px; }
   .table-frame > .hand-action-dock {
     position:absolute;
-    left:8px;
-    right:auto;
+    left:auto;
+    right:8px;
     bottom:112px;
     width:auto;
     max-width:calc(100% - 16px);
@@ -566,4 +580,6 @@ body { overflow-x:hidden; }
   .table-frame > .hand-action-dock .action-buttons { justify-content:flex-start; }
   .seat-bottom .own-hand { padding:0 4px; }
   .seat-bottom .meld-row { bottom:57px; }
+  .seat-left .meld-row { left:48px; top:104px; transform:rotate(90deg) scale(.76); }
+  .seat-right .meld-row { right:48px; top:104px; transform:rotate(-90deg) scale(.76); }
 }

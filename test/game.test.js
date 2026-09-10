@@ -5,7 +5,7 @@ import { createMLeagueRule } from "../src/mleague-rules.js";
 import { calculateMLeagueStandings, MLeagueGame } from "../src/mleague-game.js";
 import { tileAsset, tilesFromShoupai } from "../src/game-utils.js";
 import { createSession, loadSession, recordAction, SAVE_KEY } from "../src/game-save.js";
-import { VisibleAI } from "../src/visible-ai.js";
+import { chooseCautiousDiscard, VisibleAI } from "../src/visible-ai.js";
 import { HumanPlayer } from "../src/human-player.js";
 
 test("M.LEAGUE profile disables non-league endings and enables official limits", () => {
@@ -112,6 +112,20 @@ test("four visible AIs complete a full M.LEAGUE half-game and expose decisions",
   assert.equal(game._paipu.defen.reduce((sum, value) => sum + value, 0), 100000);
   assert.ok(game._paipu.log.flat().some((event) => event.hule || event.pingju));
   assert.ok(thoughts.some(({ thought }) => thought.type === "discard" && thought.summary));
+});
+
+test("cautious policy folds low-value shapes but still pushes valuable tenpai", () => {
+  const candidates = [
+    { discard: "m6", selected: true, shanten: 1, ukeire: 11, ev: 180, danger: 10, safeStock: 1, doraValue: 0 },
+    { discard: "z2", selected: false, shanten: 1, ukeire: 8, ev: 120, danger: 0, safeStock: 2, doraValue: 0 },
+  ];
+  assert.equal(chooseCautiousDiscard(candidates, { threatLevel: 2, riichiCount: 1, dealerRiichi: false, shanten: 1 }), "z2");
+
+  const valuableTenpai = [
+    { discard: "m6", selected: true, shanten: 0, ukeire: 6, ev: 1200, danger: 7, safeStock: 1, doraValue: 0 },
+    { discard: "z2", selected: false, shanten: 0, ukeire: 2, ev: 300, danger: 0, safeStock: 1, doraValue: 0 },
+  ];
+  assert.equal(chooseCautiousDiscard(valuableTenpai, { threatLevel: 4, riichiCount: 2, dealerRiichi: false, shanten: 0 }), null);
 });
 
 test("human decision flow never loses the required discard after draws or calls", { timeout: 30000 }, () => {
