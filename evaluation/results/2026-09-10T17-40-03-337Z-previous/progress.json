@@ -1,0 +1,2752 @@
+{
+  "rows": [
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "baseline",
+      "points": 2.6,
+      "rank": 2,
+      "hands": 11,
+      "wins": 2,
+      "dealIns": 1,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 13944,
+      "declinedTenpai": 1,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "candidate",
+      "points": 2.6,
+      "rank": 2,
+      "hands": 11,
+      "wins": 2,
+      "dealIns": 1,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 15179,
+      "declinedTenpai": 1,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "baseline",
+      "points": -59.9,
+      "rank": 4,
+      "hands": 11,
+      "wins": 1,
+      "dealIns": 3,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 0,
+      "declinedTenpai": 0,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "candidate",
+      "points": -59.9,
+      "rank": 4,
+      "hands": 11,
+      "wins": 1,
+      "dealIns": 3,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 17871,
+      "declinedTenpai": 0,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    },
+    {
+      "seed": 90127,
+      "target": 2,
+      "strategy": "baseline",
+      "points": 83.2,
+      "rank": 1,
+      "hands": 11,
+      "wins": 4,
+      "dealIns": 1,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 0,
+      "declinedTenpai": 0,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    },
+    {
+      "seed": 90127,
+      "target": 2,
+      "strategy": "candidate",
+      "points": 83.2,
+      "rank": 1,
+      "hands": 11,
+      "wins": 4,
+      "dealIns": 1,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 22532,
+      "declinedTenpai": 0,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    },
+    {
+      "seed": 90127,
+      "target": 3,
+      "strategy": "baseline",
+      "points": -25.9,
+      "rank": 3,
+      "hands": 11,
+      "wins": 4,
+      "dealIns": 1,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 0,
+      "declinedTenpai": 0,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    },
+    {
+      "seed": 90127,
+      "target": 3,
+      "strategy": "candidate",
+      "points": -25.9,
+      "rank": 3,
+      "hands": 11,
+      "wins": 4,
+      "dealIns": 1,
+      "exhaustiveDraws": 0,
+      "tenpaiDraws": 0,
+      "elapsedMs": 21925,
+      "declinedTenpai": 0,
+      "lateDeclinedTenpai": 0,
+      "replayHash": "14536230968bda0eaf0e5afd2165f9ee2904d2a1d1e6077e76ef3c2e78835350"
+    }
+  ],
+  "audits": [
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "baseline",
+      "player": 0,
+      "round": 0,
+      "hand": 3,
+      "honba": 0,
+      "turn": 11,
+      "wall": 28,
+      "ownHand": "m678p566788s1s2,s5-67",
+      "choice": "m6",
+      "selected": {
+        "discard": "m6",
+        "shanten": 1,
+        "remaining": 8,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m6",
+          "shanten": 1,
+          "remaining": 8,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "m7",
+          "shanten": 1,
+          "remaining": 7,
+          "dangerIndex": 6.081081081081082
+        },
+        {
+          "discard": "m8",
+          "shanten": 1,
+          "remaining": 9,
+          "dangerIndex": 4.054054054054054
+        },
+        {
+          "discard": "p5",
+          "shanten": 1,
+          "remaining": 19,
+          "dangerIndex": 9.352517985611511
+        },
+        {
+          "discard": "p6",
+          "shanten": 0,
+          "remaining": 4,
+          "dangerIndex": 10.81081081081081
+        },
+        {
+          "discard": "p7",
+          "shanten": 1,
+          "remaining": 13,
+          "dangerIndex": 6.83453237410072
+        },
+        {
+          "discard": "p8",
+          "shanten": 1,
+          "remaining": 22,
+          "dangerIndex": 5.755395683453238
+        },
+        {
+          "discard": "s1",
+          "shanten": 1,
+          "remaining": 24,
+          "dangerIndex": 8.783783783783782
+        },
+        {
+          "discard": "s2_",
+          "shanten": 1,
+          "remaining": 20,
+          "dangerIndex": 10.81081081081081
+        }
+      ],
+      "reason": "declined-tenpai",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [],
+          [
+            "s5-67"
+          ],
+          []
+        ],
+        "rivers": [
+          [
+            "z2",
+            "p4",
+            "m1",
+            "p7",
+            "p9_",
+            "p5",
+            "m2",
+            "m5*",
+            "s8_",
+            "m9_",
+            "z6_"
+          ],
+          [
+            "z1",
+            "s9",
+            "s9_",
+            "z3_",
+            "m1",
+            "s1",
+            "s5*-",
+            "m4_",
+            "z5_",
+            "m6_",
+            "z1_"
+          ],
+          [
+            "z5",
+            "z3",
+            "z1_",
+            "p1",
+            "s9",
+            "p9",
+            "m2",
+            "m2_",
+            "m5",
+            "z7_"
+          ],
+          [
+            "z2",
+            "z5",
+            "z5_",
+            "z1",
+            "z7",
+            "z3_",
+            "s9",
+            "z6",
+            "z6",
+            "m9"
+          ]
+        ],
+        "dora": [
+          "s0"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "baseline",
+      "player": 0,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 6,
+      "wall": 49,
+      "ownHand": "m12345777p125s88m8",
+      "choice": "m2",
+      "selected": {
+        "discard": "m2",
+        "shanten": 2,
+        "remaining": 34,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m1",
+          "shanten": 2,
+          "remaining": 40,
+          "dangerIndex": 3.5460992907801416
+        },
+        {
+          "discard": "m2",
+          "shanten": 2,
+          "remaining": 34,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "m3",
+          "shanten": 2,
+          "remaining": 10,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "m4",
+          "shanten": 2,
+          "remaining": 38,
+          "dangerIndex": 9.21985815602837
+        },
+        {
+          "discard": "m5",
+          "shanten": 2,
+          "remaining": 40,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "m7",
+          "shanten": 2,
+          "remaining": 17,
+          "dangerIndex": 6.028368794326241
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 37,
+          "dangerIndex": 4.609929078014185
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 37,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "p5",
+          "shanten": 1,
+          "remaining": 10,
+          "dangerIndex": 9.21985815602837
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 22,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "m8_",
+          "shanten": 1,
+          "remaining": 10,
+          "dangerIndex": 5.673758865248227
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "baseline",
+      "player": 0,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 7,
+      "wall": 45,
+      "ownHand": "m13457778p125s88m9",
+      "choice": "m9_",
+      "selected": {
+        "discard": "m9_",
+        "shanten": 2,
+        "remaining": 31,
+        "dangerIndex": 1.193633952254642
+      },
+      "candidates": [
+        {
+          "discard": "m1",
+          "shanten": 1,
+          "remaining": 7,
+          "dangerIndex": 3.9787798408488064
+        },
+        {
+          "discard": "m3",
+          "shanten": 2,
+          "remaining": 12,
+          "dangerIndex": 2.387267904509284
+        },
+        {
+          "discard": "m4",
+          "shanten": 2,
+          "remaining": 14,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "m5",
+          "shanten": 2,
+          "remaining": 11,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "m7",
+          "shanten": 2,
+          "remaining": 34,
+          "dangerIndex": 6.76392572944297
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 31,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 30,
+          "dangerIndex": 5.172413793103448
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 30,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "p5",
+          "shanten": 1,
+          "remaining": 7,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 34,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "m9_",
+          "shanten": 2,
+          "remaining": 31,
+          "dangerIndex": 1.193633952254642
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_",
+            "m6_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2",
+            "m2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7",
+            "z5"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "baseline",
+      "player": 0,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 8,
+      "wall": 41,
+      "ownHand": "m13457778p125s88s9",
+      "choice": "m5",
+      "selected": {
+        "discard": "m5",
+        "shanten": 3,
+        "remaining": 39,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m1",
+          "shanten": 2,
+          "remaining": 31,
+          "dangerIndex": 4.310344827586206
+        },
+        {
+          "discard": "m3",
+          "shanten": 3,
+          "remaining": 34,
+          "dangerIndex": 2.586206896551724
+        },
+        {
+          "discard": "m4",
+          "shanten": 3,
+          "remaining": 39,
+          "dangerIndex": 11.206896551724139
+        },
+        {
+          "discard": "m5",
+          "shanten": 3,
+          "remaining": 39,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "m7",
+          "shanten": 3,
+          "remaining": 40,
+          "dangerIndex": 7.327586206896552
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 28,
+          "dangerIndex": 2.586206896551724
+        },
+        {
+          "discard": "p1",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 5.603448275862069
+        },
+        {
+          "discard": "p2",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 6.896551724137931
+        },
+        {
+          "discard": "p5",
+          "shanten": 2,
+          "remaining": 22,
+          "dangerIndex": 11.206896551724139
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 16,
+          "dangerIndex": 6.896551724137931
+        },
+        {
+          "discard": "s9_",
+          "shanten": 2,
+          "remaining": 30,
+          "dangerIndex": 5.603448275862069
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_",
+            "m6_",
+            "m5_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2",
+            "m2",
+            "z1_"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2",
+            "m9_"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7",
+            "z5",
+            "m9"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "candidate",
+      "player": 0,
+      "round": 0,
+      "hand": 3,
+      "honba": 0,
+      "turn": 11,
+      "wall": 28,
+      "ownHand": "m678p566788s1s2,s5-67",
+      "choice": "m6",
+      "selected": {
+        "discard": "m6",
+        "shanten": 1,
+        "remaining": 8,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m6",
+          "shanten": 1,
+          "remaining": 8,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "m7",
+          "shanten": 1,
+          "remaining": 7,
+          "dangerIndex": 6.081081081081082
+        },
+        {
+          "discard": "m8",
+          "shanten": 1,
+          "remaining": 9,
+          "dangerIndex": 4.054054054054054
+        },
+        {
+          "discard": "p5",
+          "shanten": 1,
+          "remaining": 19,
+          "dangerIndex": 9.352517985611511
+        },
+        {
+          "discard": "p6",
+          "shanten": 0,
+          "remaining": 4,
+          "dangerIndex": 10.81081081081081
+        },
+        {
+          "discard": "p7",
+          "shanten": 1,
+          "remaining": 13,
+          "dangerIndex": 6.83453237410072
+        },
+        {
+          "discard": "p8",
+          "shanten": 1,
+          "remaining": 22,
+          "dangerIndex": 5.755395683453238
+        },
+        {
+          "discard": "s1",
+          "shanten": 1,
+          "remaining": 24,
+          "dangerIndex": 8.783783783783782
+        },
+        {
+          "discard": "s2_",
+          "shanten": 1,
+          "remaining": 20,
+          "dangerIndex": 10.81081081081081
+        }
+      ],
+      "reason": "declined-tenpai",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [],
+          [
+            "s5-67"
+          ],
+          []
+        ],
+        "rivers": [
+          [
+            "z2",
+            "p4",
+            "m1",
+            "p7",
+            "p9_",
+            "p5",
+            "m2",
+            "m5*",
+            "s8_",
+            "m9_",
+            "z6_"
+          ],
+          [
+            "z1",
+            "s9",
+            "s9_",
+            "z3_",
+            "m1",
+            "s1",
+            "s5*-",
+            "m4_",
+            "z5_",
+            "m6_",
+            "z1_"
+          ],
+          [
+            "z5",
+            "z3",
+            "z1_",
+            "p1",
+            "s9",
+            "p9",
+            "m2",
+            "m2_",
+            "m5",
+            "z7_"
+          ],
+          [
+            "z2",
+            "z5",
+            "z5_",
+            "z1",
+            "z7",
+            "z3_",
+            "s9",
+            "z6",
+            "z6",
+            "m9"
+          ]
+        ],
+        "dora": [
+          "s0"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "candidate",
+      "player": 0,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 6,
+      "wall": 49,
+      "ownHand": "m12345777p125s88m8",
+      "choice": "m2",
+      "selected": {
+        "discard": "m2",
+        "shanten": 2,
+        "remaining": 34,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m1",
+          "shanten": 2,
+          "remaining": 40,
+          "dangerIndex": 3.5460992907801416
+        },
+        {
+          "discard": "m2",
+          "shanten": 2,
+          "remaining": 34,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "m3",
+          "shanten": 2,
+          "remaining": 10,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "m4",
+          "shanten": 2,
+          "remaining": 38,
+          "dangerIndex": 9.21985815602837
+        },
+        {
+          "discard": "m5",
+          "shanten": 2,
+          "remaining": 40,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "m7",
+          "shanten": 2,
+          "remaining": 17,
+          "dangerIndex": 6.028368794326241
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 37,
+          "dangerIndex": 4.609929078014185
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 37,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "p5",
+          "shanten": 1,
+          "remaining": 10,
+          "dangerIndex": 9.21985815602837
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 22,
+          "dangerIndex": 5.673758865248227
+        },
+        {
+          "discard": "m8_",
+          "shanten": 1,
+          "remaining": 10,
+          "dangerIndex": 5.673758865248227
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "candidate",
+      "player": 0,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 7,
+      "wall": 45,
+      "ownHand": "m13457778p125s88m9",
+      "choice": "m9_",
+      "selected": {
+        "discard": "m9_",
+        "shanten": 2,
+        "remaining": 31,
+        "dangerIndex": 1.193633952254642
+      },
+      "candidates": [
+        {
+          "discard": "m1",
+          "shanten": 1,
+          "remaining": 7,
+          "dangerIndex": 3.9787798408488064
+        },
+        {
+          "discard": "m3",
+          "shanten": 2,
+          "remaining": 12,
+          "dangerIndex": 2.387267904509284
+        },
+        {
+          "discard": "m4",
+          "shanten": 2,
+          "remaining": 14,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "m5",
+          "shanten": 2,
+          "remaining": 11,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "m7",
+          "shanten": 2,
+          "remaining": 34,
+          "dangerIndex": 6.76392572944297
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 31,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 30,
+          "dangerIndex": 5.172413793103448
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 30,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "p5",
+          "shanten": 1,
+          "remaining": 7,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 34,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "m9_",
+          "shanten": 2,
+          "remaining": 31,
+          "dangerIndex": 1.193633952254642
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_",
+            "m6_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2",
+            "m2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7",
+            "z5"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 0,
+      "strategy": "candidate",
+      "player": 0,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 8,
+      "wall": 41,
+      "ownHand": "m13457778p125s88s9",
+      "choice": "m5",
+      "selected": {
+        "discard": "m5",
+        "shanten": 3,
+        "remaining": 39,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m1",
+          "shanten": 2,
+          "remaining": 31,
+          "dangerIndex": 4.310344827586206
+        },
+        {
+          "discard": "m3",
+          "shanten": 3,
+          "remaining": 34,
+          "dangerIndex": 2.586206896551724
+        },
+        {
+          "discard": "m4",
+          "shanten": 3,
+          "remaining": 39,
+          "dangerIndex": 11.206896551724139
+        },
+        {
+          "discard": "m5",
+          "shanten": 3,
+          "remaining": 39,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "m7",
+          "shanten": 3,
+          "remaining": 40,
+          "dangerIndex": 7.327586206896552
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 28,
+          "dangerIndex": 2.586206896551724
+        },
+        {
+          "discard": "p1",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 5.603448275862069
+        },
+        {
+          "discard": "p2",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 6.896551724137931
+        },
+        {
+          "discard": "p5",
+          "shanten": 2,
+          "remaining": 22,
+          "dangerIndex": 11.206896551724139
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 16,
+          "dangerIndex": 6.896551724137931
+        },
+        {
+          "discard": "s9_",
+          "shanten": 2,
+          "remaining": 30,
+          "dangerIndex": 5.603448275862069
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_",
+            "m6_",
+            "m5_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2",
+            "m2",
+            "z1_"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2",
+            "m9_"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7",
+            "z5",
+            "m9"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "baseline",
+      "player": 1,
+      "round": 0,
+      "hand": 3,
+      "honba": 0,
+      "turn": 8,
+      "wall": 39,
+      "ownHand": "m3789p1236s2345z6z6",
+      "choice": "z6",
+      "selected": {
+        "discard": "z6",
+        "shanten": 2,
+        "remaining": 49,
+        "dangerIndex": 1.5
+      },
+      "candidates": [
+        {
+          "discard": "m3",
+          "shanten": 1,
+          "remaining": 37,
+          "dangerIndex": 9.5
+        },
+        {
+          "discard": "m7",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 4.5
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 3
+        },
+        {
+          "discard": "m9",
+          "shanten": 2,
+          "remaining": 56,
+          "dangerIndex": 6.500000000000001
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 51,
+          "dangerIndex": 3.869047619047619
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 4.761904761904762
+        },
+        {
+          "discard": "p3",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 9.5
+        },
+        {
+          "discard": "p6",
+          "shanten": 1,
+          "remaining": 33,
+          "dangerIndex": 8
+        },
+        {
+          "discard": "s2",
+          "shanten": 1,
+          "remaining": 30,
+          "dangerIndex": 8
+        },
+        {
+          "discard": "s3",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 9.5
+        },
+        {
+          "discard": "s4",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 13.000000000000002
+        },
+        {
+          "discard": "s5",
+          "shanten": 1,
+          "remaining": 30,
+          "dangerIndex": 12
+        },
+        {
+          "discard": "z6",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 1.5
+        },
+        {
+          "discard": "z6_",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 1.5
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [],
+          [
+            "s5-67"
+          ],
+          []
+        ],
+        "rivers": [
+          [
+            "z2",
+            "p4",
+            "m1",
+            "p7",
+            "p9_",
+            "p5",
+            "m2",
+            "m5*"
+          ],
+          [
+            "z1",
+            "s9",
+            "s9_",
+            "z3_",
+            "m1",
+            "s1",
+            "s5*-",
+            "m4_"
+          ],
+          [
+            "z5",
+            "z3",
+            "z1_",
+            "p1",
+            "s9",
+            "p9",
+            "m2",
+            "m2_"
+          ],
+          [
+            "z2",
+            "z5",
+            "z5_",
+            "z1",
+            "z7",
+            "z3_",
+            "s9"
+          ]
+        ],
+        "dora": [
+          "s0"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "baseline",
+      "player": 1,
+      "round": 0,
+      "hand": 3,
+      "honba": 0,
+      "turn": 10,
+      "wall": 31,
+      "ownHand": "m3789p1236s23456m7",
+      "choice": "m9",
+      "selected": {
+        "discard": "m9",
+        "shanten": 2,
+        "remaining": 46,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m3",
+          "shanten": 1,
+          "remaining": 14,
+          "dangerIndex": 6.081081081081082
+        },
+        {
+          "discard": "m7",
+          "shanten": 1,
+          "remaining": 15,
+          "dangerIndex": 6.081081081081082
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 43,
+          "dangerIndex": 4.054054054054054
+        },
+        {
+          "discard": "m9",
+          "shanten": 2,
+          "remaining": 46,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 22,
+          "dangerIndex": 4.676258992805756
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 20,
+          "dangerIndex": 5.755395683453238
+        },
+        {
+          "discard": "p3",
+          "shanten": 2,
+          "remaining": 20,
+          "dangerIndex": 12.837837837837839
+        },
+        {
+          "discard": "p6",
+          "shanten": 1,
+          "remaining": 14,
+          "dangerIndex": 10.81081081081081
+        },
+        {
+          "discard": "s2",
+          "shanten": 2,
+          "remaining": 58,
+          "dangerIndex": 10.81081081081081
+        },
+        {
+          "discard": "s3",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 12.837837837837839
+        },
+        {
+          "discard": "s4",
+          "shanten": 2,
+          "remaining": 17,
+          "dangerIndex": 17.567567567567565
+        },
+        {
+          "discard": "s5",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 9.45945945945946
+        },
+        {
+          "discard": "s6",
+          "shanten": 2,
+          "remaining": 55,
+          "dangerIndex": 17.567567567567565
+        },
+        {
+          "discard": "m7_",
+          "shanten": 1,
+          "remaining": 15,
+          "dangerIndex": 6.081081081081082
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [],
+          [
+            "s5-67"
+          ],
+          []
+        ],
+        "rivers": [
+          [
+            "z2",
+            "p4",
+            "m1",
+            "p7",
+            "p9_",
+            "p5",
+            "m2",
+            "m5*",
+            "s8_",
+            "m9_"
+          ],
+          [
+            "z1",
+            "s9",
+            "s9_",
+            "z3_",
+            "m1",
+            "s1",
+            "s5*-",
+            "m4_",
+            "z5_",
+            "m6_"
+          ],
+          [
+            "z5",
+            "z3",
+            "z1_",
+            "p1",
+            "s9",
+            "p9",
+            "m2",
+            "m2_",
+            "m5",
+            "z7_"
+          ],
+          [
+            "z2",
+            "z5",
+            "z5_",
+            "z1",
+            "z7",
+            "z3_",
+            "s9",
+            "z6",
+            "z6"
+          ]
+        ],
+        "dora": [
+          "s0"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "baseline",
+      "player": 1,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 5,
+      "wall": 52,
+      "ownHand": "m499p11s789z55s5,s23-4",
+      "choice": "s7",
+      "selected": {
+        "discard": "s7",
+        "shanten": 2,
+        "remaining": 5,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m4",
+          "shanten": 1,
+          "remaining": 4,
+          "dangerIndex": 9.09090909090909
+        },
+        {
+          "discard": "m9",
+          "shanten": 2,
+          "remaining": 43,
+          "dangerIndex": 4.545454545454545
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 43,
+          "dangerIndex": 3.846153846153846
+        },
+        {
+          "discard": "s7",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 11,
+          "dangerIndex": 5.594405594405594
+        },
+        {
+          "discard": "s9",
+          "shanten": 2,
+          "remaining": 11,
+          "dangerIndex": 4.545454545454545
+        },
+        {
+          "discard": "z5",
+          "shanten": 2,
+          "remaining": 35,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "s5_",
+          "shanten": 1,
+          "remaining": 4,
+          "dangerIndex": 9.09090909090909
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "baseline",
+      "player": 1,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 6,
+      "wall": 48,
+      "ownHand": "m499p11s589z55z3,s23-4",
+      "choice": "z5",
+      "selected": {
+        "discard": "z5",
+        "shanten": 3,
+        "remaining": 37,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m4",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 9.154929577464788
+        },
+        {
+          "discard": "m9",
+          "shanten": 3,
+          "remaining": 45,
+          "dangerIndex": 4.577464788732394
+        },
+        {
+          "discard": "p1",
+          "shanten": 3,
+          "remaining": 45,
+          "dangerIndex": 3.873239436619718
+        },
+        {
+          "discard": "s5",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 9.154929577464788
+        },
+        {
+          "discard": "s8",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 5.633802816901408
+        },
+        {
+          "discard": "s9",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 4.577464788732394
+        },
+        {
+          "discard": "z5",
+          "shanten": 3,
+          "remaining": 37,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "z3_",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 2.816901408450704
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "baseline",
+      "player": 1,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 7,
+      "wall": 44,
+      "ownHand": "m499p11s589z35s2,s23-4",
+      "choice": "m9",
+      "selected": {
+        "discard": "m9",
+        "shanten": 4,
+        "remaining": 46,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m4",
+          "shanten": 3,
+          "remaining": 24,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "m9",
+          "shanten": 4,
+          "remaining": 46,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "p1",
+          "shanten": 4,
+          "remaining": 46,
+          "dangerIndex": 4.376657824933687
+        },
+        {
+          "discard": "s5",
+          "shanten": 3,
+          "remaining": 31,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "s8",
+          "shanten": 4,
+          "remaining": 44,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "s9",
+          "shanten": 4,
+          "remaining": 44,
+          "dangerIndex": 5.172413793103448
+        },
+        {
+          "discard": "z3",
+          "shanten": 3,
+          "remaining": 35,
+          "dangerIndex": 3.183023872679045
+        },
+        {
+          "discard": "z5",
+          "shanten": 3,
+          "remaining": 37,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "s2_",
+          "shanten": 3,
+          "remaining": 34,
+          "dangerIndex": 6.36604774535809
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_",
+            "m6_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2",
+            "m2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2",
+            "m9_"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7",
+            "z5"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "candidate",
+      "player": 1,
+      "round": 0,
+      "hand": 3,
+      "honba": 0,
+      "turn": 8,
+      "wall": 39,
+      "ownHand": "m3789p1236s2345z6z6",
+      "choice": "z6",
+      "selected": {
+        "discard": "z6",
+        "shanten": 2,
+        "remaining": 49,
+        "dangerIndex": 1.5
+      },
+      "candidates": [
+        {
+          "discard": "m3",
+          "shanten": 1,
+          "remaining": 37,
+          "dangerIndex": 9.5
+        },
+        {
+          "discard": "m7",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 4.5
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 3
+        },
+        {
+          "discard": "m9",
+          "shanten": 2,
+          "remaining": 56,
+          "dangerIndex": 6.500000000000001
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 51,
+          "dangerIndex": 3.869047619047619
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 4.761904761904762
+        },
+        {
+          "discard": "p3",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 9.5
+        },
+        {
+          "discard": "p6",
+          "shanten": 1,
+          "remaining": 33,
+          "dangerIndex": 8
+        },
+        {
+          "discard": "s2",
+          "shanten": 1,
+          "remaining": 30,
+          "dangerIndex": 8
+        },
+        {
+          "discard": "s3",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 9.5
+        },
+        {
+          "discard": "s4",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 13.000000000000002
+        },
+        {
+          "discard": "s5",
+          "shanten": 1,
+          "remaining": 30,
+          "dangerIndex": 12
+        },
+        {
+          "discard": "z6",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 1.5
+        },
+        {
+          "discard": "z6_",
+          "shanten": 2,
+          "remaining": 49,
+          "dangerIndex": 1.5
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [],
+          [
+            "s5-67"
+          ],
+          []
+        ],
+        "rivers": [
+          [
+            "z2",
+            "p4",
+            "m1",
+            "p7",
+            "p9_",
+            "p5",
+            "m2",
+            "m5*"
+          ],
+          [
+            "z1",
+            "s9",
+            "s9_",
+            "z3_",
+            "m1",
+            "s1",
+            "s5*-",
+            "m4_"
+          ],
+          [
+            "z5",
+            "z3",
+            "z1_",
+            "p1",
+            "s9",
+            "p9",
+            "m2",
+            "m2_"
+          ],
+          [
+            "z2",
+            "z5",
+            "z5_",
+            "z1",
+            "z7",
+            "z3_",
+            "s9"
+          ]
+        ],
+        "dora": [
+          "s0"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "candidate",
+      "player": 1,
+      "round": 0,
+      "hand": 3,
+      "honba": 0,
+      "turn": 10,
+      "wall": 31,
+      "ownHand": "m3789p1236s23456m7",
+      "choice": "m9",
+      "selected": {
+        "discard": "m9",
+        "shanten": 2,
+        "remaining": 46,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m3",
+          "shanten": 1,
+          "remaining": 14,
+          "dangerIndex": 6.081081081081082
+        },
+        {
+          "discard": "m7",
+          "shanten": 1,
+          "remaining": 15,
+          "dangerIndex": 6.081081081081082
+        },
+        {
+          "discard": "m8",
+          "shanten": 2,
+          "remaining": 43,
+          "dangerIndex": 4.054054054054054
+        },
+        {
+          "discard": "m9",
+          "shanten": 2,
+          "remaining": 46,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 22,
+          "dangerIndex": 4.676258992805756
+        },
+        {
+          "discard": "p2",
+          "shanten": 2,
+          "remaining": 20,
+          "dangerIndex": 5.755395683453238
+        },
+        {
+          "discard": "p3",
+          "shanten": 2,
+          "remaining": 20,
+          "dangerIndex": 12.837837837837839
+        },
+        {
+          "discard": "p6",
+          "shanten": 1,
+          "remaining": 14,
+          "dangerIndex": 10.81081081081081
+        },
+        {
+          "discard": "s2",
+          "shanten": 2,
+          "remaining": 58,
+          "dangerIndex": 10.81081081081081
+        },
+        {
+          "discard": "s3",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 12.837837837837839
+        },
+        {
+          "discard": "s4",
+          "shanten": 2,
+          "remaining": 17,
+          "dangerIndex": 17.567567567567565
+        },
+        {
+          "discard": "s5",
+          "shanten": 2,
+          "remaining": 52,
+          "dangerIndex": 9.45945945945946
+        },
+        {
+          "discard": "s6",
+          "shanten": 2,
+          "remaining": 55,
+          "dangerIndex": 17.567567567567565
+        },
+        {
+          "discard": "m7_",
+          "shanten": 1,
+          "remaining": 15,
+          "dangerIndex": 6.081081081081082
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [],
+          [
+            "s5-67"
+          ],
+          []
+        ],
+        "rivers": [
+          [
+            "z2",
+            "p4",
+            "m1",
+            "p7",
+            "p9_",
+            "p5",
+            "m2",
+            "m5*",
+            "s8_",
+            "m9_"
+          ],
+          [
+            "z1",
+            "s9",
+            "s9_",
+            "z3_",
+            "m1",
+            "s1",
+            "s5*-",
+            "m4_",
+            "z5_",
+            "m6_"
+          ],
+          [
+            "z5",
+            "z3",
+            "z1_",
+            "p1",
+            "s9",
+            "p9",
+            "m2",
+            "m2_",
+            "m5",
+            "z7_"
+          ],
+          [
+            "z2",
+            "z5",
+            "z5_",
+            "z1",
+            "z7",
+            "z3_",
+            "s9",
+            "z6",
+            "z6"
+          ]
+        ],
+        "dora": [
+          "s0"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "candidate",
+      "player": 1,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 5,
+      "wall": 52,
+      "ownHand": "m499p11s789z55s5,s23-4",
+      "choice": "s7",
+      "selected": {
+        "discard": "s7",
+        "shanten": 2,
+        "remaining": 5,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m4",
+          "shanten": 1,
+          "remaining": 4,
+          "dangerIndex": 9.09090909090909
+        },
+        {
+          "discard": "m9",
+          "shanten": 2,
+          "remaining": 43,
+          "dangerIndex": 4.545454545454545
+        },
+        {
+          "discard": "p1",
+          "shanten": 2,
+          "remaining": 43,
+          "dangerIndex": 3.846153846153846
+        },
+        {
+          "discard": "s7",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "s8",
+          "shanten": 2,
+          "remaining": 11,
+          "dangerIndex": 5.594405594405594
+        },
+        {
+          "discard": "s9",
+          "shanten": 2,
+          "remaining": 11,
+          "dangerIndex": 4.545454545454545
+        },
+        {
+          "discard": "z5",
+          "shanten": 2,
+          "remaining": 35,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "s5_",
+          "shanten": 1,
+          "remaining": 4,
+          "dangerIndex": 9.09090909090909
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "candidate",
+      "player": 1,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 6,
+      "wall": 48,
+      "ownHand": "m499p11s589z55z3,s23-4",
+      "choice": "z5",
+      "selected": {
+        "discard": "z5",
+        "shanten": 3,
+        "remaining": 37,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m4",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 9.154929577464788
+        },
+        {
+          "discard": "m9",
+          "shanten": 3,
+          "remaining": 45,
+          "dangerIndex": 4.577464788732394
+        },
+        {
+          "discard": "p1",
+          "shanten": 3,
+          "remaining": 45,
+          "dangerIndex": 3.873239436619718
+        },
+        {
+          "discard": "s5",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 9.154929577464788
+        },
+        {
+          "discard": "s8",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 5.633802816901408
+        },
+        {
+          "discard": "s9",
+          "shanten": 3,
+          "remaining": 43,
+          "dangerIndex": 4.577464788732394
+        },
+        {
+          "discard": "z5",
+          "shanten": 3,
+          "remaining": 37,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "z3_",
+          "shanten": 2,
+          "remaining": 5,
+          "dangerIndex": 2.816901408450704
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    },
+    {
+      "seed": 90127,
+      "target": 1,
+      "strategy": "candidate",
+      "player": 1,
+      "round": 1,
+      "hand": 3,
+      "honba": 0,
+      "turn": 7,
+      "wall": 44,
+      "ownHand": "m499p11s589z35s2,s23-4",
+      "choice": "m9",
+      "selected": {
+        "discard": "m9",
+        "shanten": 4,
+        "remaining": 46,
+        "dangerIndex": 0
+      },
+      "candidates": [
+        {
+          "discard": "m4",
+          "shanten": 3,
+          "remaining": 24,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "m9",
+          "shanten": 4,
+          "remaining": 46,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "p1",
+          "shanten": 4,
+          "remaining": 46,
+          "dangerIndex": 4.376657824933687
+        },
+        {
+          "discard": "s5",
+          "shanten": 3,
+          "remaining": 31,
+          "dangerIndex": 10.344827586206897
+        },
+        {
+          "discard": "s8",
+          "shanten": 4,
+          "remaining": 44,
+          "dangerIndex": 6.36604774535809
+        },
+        {
+          "discard": "s9",
+          "shanten": 4,
+          "remaining": 44,
+          "dangerIndex": 5.172413793103448
+        },
+        {
+          "discard": "z3",
+          "shanten": 3,
+          "remaining": 35,
+          "dangerIndex": 3.183023872679045
+        },
+        {
+          "discard": "z5",
+          "shanten": 3,
+          "remaining": 37,
+          "dangerIndex": 0
+        },
+        {
+          "discard": "s2_",
+          "shanten": 3,
+          "remaining": 34,
+          "dangerIndex": 6.36604774535809
+        }
+      ],
+      "reason": "shanten-backtrack",
+      "zeroRiskTenpaiAlternative": false,
+      "publicState": {
+        "riichi": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "melds": [
+          [],
+          [
+            "m12-3"
+          ],
+          [],
+          [
+            "s23-4"
+          ]
+        ],
+        "rivers": [
+          [
+            "z5",
+            "z1",
+            "m2-",
+            "s7",
+            "p6*",
+            "p9_",
+            "m6_"
+          ],
+          [
+            "s1",
+            "p1",
+            "p9",
+            "p6",
+            "z2",
+            "z2",
+            "m2"
+          ],
+          [
+            "z6",
+            "m1",
+            "z6_",
+            "s3-",
+            "s7",
+            "m2",
+            "m9_"
+          ],
+          [
+            "s1",
+            "m1",
+            "z7",
+            "z4",
+            "s7",
+            "z5"
+          ]
+        ],
+        "dora": [
+          "p4"
+        ]
+      }
+    }
+  ]
+}

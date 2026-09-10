@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import Majiang from '@kobalab/majiang-core';
 import { MLeagueGame } from '../src/mleague-game.js';
 import { createMLeagueRule } from '../src/mleague-rules.js';
-import { efficientStandardDiscard, remainingUkeire } from '../src/visible-ai.js';
+import { efficientStandardDiscard, remainingUkeire, preserveLastTurnTenpai } from '../src/visible-ai.js';
 
 test('efficiency correction preserves a defensive discard against riichi', () => {
   const player = {
@@ -49,4 +49,20 @@ test('game messages hide other hands and draws from every player', () => {
     const draw = received[id].find(message => message.zimo).zimo;
     assert.equal(Boolean(draw.p), id === draw.l);
   }
+});
+
+test('last-cycle formal tenpai uses only a discard safe against all three opponents', () => {
+  const hand = Majiang.Shoupai.fromString('p345678s1156p2,m666+');
+  const player = {
+    shoupai: hand, shan: { paishu: 2 }, _menfeng: 0,
+    _model: { he: [{ _pai: [] }, { _pai: ['p2'] }, { _pai: ['p2_'] }, { _pai: ['p2*'] }] },
+    _suanpai: { _paishu: { m: Array(10).fill(1), p: Array(10).fill(1), s: Array(10).fill(1), z: Array(8).fill(1) } },
+    get_dapai: () => hand.get_dapai(),
+  };
+  assert.equal(preserveLastTurnTenpai(player, 's5'), 'p2_');
+  player._model.he[3]._pai = ['p9'];
+  assert.equal(preserveLastTurnTenpai(player, 's5'), 's5', 'one unprotected opponent prevents override');
+  player._model.he[3]._pai = ['p2'];
+  player.shan.paishu = 25;
+  assert.equal(preserveLastTurnTenpai(player, 's5'), 's5', 'midgame keeps engine shape improvement');
 });

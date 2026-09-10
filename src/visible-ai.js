@@ -66,6 +66,23 @@ export function remainingUkeire(player, after) {
   }, 0);
 }
 
+export function preserveLastTurnTenpai(player, original) {
+  if (player.shan.paishu > 4 || player.shoupai.lizhi || original.endsWith('*')) return original;
+  const chosen = player.shoupai.clone().dapai(original);
+  if (Majiang.Util.xiangting(chosen) <= 0) return original;
+  const legal = player.get_dapai(player.shoupai) || [];
+  const safeTenpai = legal.filter(discard => {
+    const tile = normalizedTile(discard);
+    // Riichi danger indices don't cover silent/open opponents. Require each
+    // opponent's own river to contain this tile (furiten makes ron illegal).
+    const universalGenbutsu = player._model.he.every((river, seat) => seat === player._menfeng
+      || river._pai.some(p => normalizedTile(p) === tile));
+    return universalGenbutsu && Majiang.Util.xiangting(player.shoupai.clone().dapai(discard)) === 0;
+  }).map(discard => ({ discard, remaining: remainingUkeire(player, player.shoupai.clone().dapai(discard)) }))
+    .sort((a, b) => b.remaining - a.remaining);
+  return safeTenpai[0]?.discard || original;
+}
+
 export function chooseCautiousDiscard(candidates, context = {}) {
   if (!candidates.length || !context.threatLevel) return null;
   const current = candidates.find((item) => item.selected) || candidates[0];
@@ -162,7 +179,7 @@ export class VisibleAI extends MajiangAI {
     const engineChoice = super.select_dapai(details);
     const efficientChoice = efficientStandardDiscard(this, engineChoice, details);
     const cautious = cautiousCounterplay(this, efficientChoice, details);
-    const choice = cautious.choice;
+    const choice = preserveLastTurnTenpai(this, cautious.choice);
     if (info) info.push(...details);
     const selected = details.find((item) => !item.m && item.p === clean(choice).slice(0, 2)) || {};
     const shanten = Majiang.Util.xiangting(this.shoupai);
@@ -172,7 +189,7 @@ export class VisibleAI extends MajiangAI {
     const rackIndex = tsumogiri
       ? rack.length - 1
       : rack.findIndex((entry) => normalizedTile(entry.code) === normalizedTile(choiceTile));
-    const summary = cautious.mode || (choice.endsWith("*")
+    const summary = choice !== cautious.choice ? "终盘现物·安全保听" : cautious.mode || (choice.endsWith("*")
       ? "立直判断"
       : danger >= 8
         ? "防守切换"
