@@ -20,7 +20,9 @@ function doraRetention(player, discard) {
   return value;
 }
 
-function efficientStandardDiscard(player, original) {
+export function efficientStandardDiscard(player, original, details = []) {
+  // The engine's fold/riichi decision already includes risk and expected value.
+  if (original.endsWith("*") || player.shoupai.lizhi || publicThreatState(player).threatLevel) return original;
   if (player.shoupai._fulou.length || pairCount(player.shoupai) >= 4) return original;
   const legal = player.get_dapai(player.shoupai) || [];
   if (!legal.length) return original;
@@ -30,28 +32,38 @@ function efficientStandardDiscard(player, original) {
       discard,
       standard: Majiang.Util.xiangting_yiban(after),
       overall: Majiang.Util.xiangting(after),
-      shapes: (Majiang.Util.tingpai(after) || []).length,
+      shapes: remainingUkeire(player, after),
       doraRetention: doraRetention(player, discard),
     };
   }).sort((a, b) => a.standard - b.standard
     || a.overall - b.overall
-    || a.doraRetention - b.doraRetention
-    || b.shapes - a.shapes);
+    || b.shapes - a.shapes
+    || a.doraRetention - b.doraRetention);
   const originalScore = scored.find((item) => item.discard === clean(original) || item.discard === original);
   const best = scored[0];
   const canPreserveDoraAtSameSpeed = originalScore
     && originalScore.standard === best.standard
     && originalScore.overall === best.overall
     && originalScore.doraRetention > best.doraRetention
-    && best.shapes >= originalScore.shapes - 1;
+    && best.shapes >= originalScore.shapes;
   if (!originalScore
     || originalScore.standard > best.standard
     || originalScore.overall > best.overall
     || canPreserveDoraAtSameSpeed) {
-    const riichi = player.allow_lizhi(player.shoupai) || [];
-    return `${best.discard}${riichi.includes(best.discard) ? "*" : ""}`;
+    const chosenEV = details.find((item) => !item.m && item.p === original.slice(0, 2))?.ev;
+    const replacementEV = details.find((item) => !item.m && item.p === best.discard.slice(0, 2))?.ev;
+    // Only override when the engine evaluated both choices and value is not lost.
+    if (!Number.isFinite(chosenEV) || !Number.isFinite(replacementEV) || replacementEV < chosenEV) return original;
+    return best.discard;
   }
   return original;
+}
+
+export function remainingUkeire(player, after) {
+  return (Majiang.Util.tingpai(after) || []).reduce((sum, tile) => {
+    const code = normalizedTile(tile);
+    return sum + Math.max(0, player._suanpai._paishu[code[0]][Number(code[1])] || 0);
+  }, 0);
 }
 
 export function chooseCautiousDiscard(candidates, context = {}) {
@@ -97,24 +109,25 @@ function publicThreatState(player) {
 }
 
 function cautiousCounterplay(player, original, details) {
+  if (original.endsWith("*") || player.shoupai.lizhi) return { choice: original, mode: null };
   const threat = publicThreatState(player);
   if (!threat.threatLevel) return { choice: original, mode: null };
   const legal = player.get_dapai(player.shoupai) || [];
   const dangerOf = player._suanpai.suan_weixian_all(player.shoupai._bingpai);
-  const selectedTile = clean(original).slice(0, 2);
-  const byTile = new Map(details.filter((item) => !item.m).map((item) => [normalizedTile(item.p), item]));
+  if (!dangerOf) return { choice: original, mode: null };
+  const byTile = new Map(details.filter((item) => !item.m).map((item) => [item.p, item]));
   const candidates = legal.map((discard) => {
     const tile = clean(discard).slice(0, 2);
     const normalized = normalizedTile(tile);
-    const detail = byTile.get(normalized) || {};
+    const detail = byTile.get(tile) || {};
     const after = player.shoupai.clone().dapai(discard);
     const suit = normalized[0];
     const number = Number(normalized[1]);
     return {
       discard,
-      selected: tile === selectedTile,
+      selected: discard === original,
       shanten: Majiang.Util.xiangting(after),
-      ukeire: Number.isFinite(detail.n_tingpai) ? detail.n_tingpai : 0,
+      ukeire: remainingUkeire(player, after),
       ev: Number.isFinite(detail.ev) ? detail.ev : 0,
       danger: dangerOf ? dangerOf(discard) : 0,
       safeStock: player.shoupai._bingpai[suit]?.[number] || 1,
@@ -126,9 +139,8 @@ function cautiousCounterplay(player, original, details) {
     shanten: Majiang.Util.xiangting(player.shoupai),
   });
   if (!alternative) return { choice: original, mode: null };
-  const riichi = player.allow_lizhi(player.shoupai) || [];
   return {
-    choice: `${alternative}${riichi.includes(alternative) ? "*" : ""}`,
+    choice: alternative,
     mode: threat.dealerRiichi ? "亲家立直·收束牌路" : threat.riichiCount >= 2 ? "双响威胁·优先撤退" : "保留安牌·伺机反击",
   };
 }
@@ -148,7 +160,7 @@ export class VisibleAI extends MajiangAI {
     const rack = tilesFromShoupai(this.shoupai);
     const details = [];
     const engineChoice = super.select_dapai(details);
-    const efficientChoice = efficientStandardDiscard(this, engineChoice);
+    const efficientChoice = efficientStandardDiscard(this, engineChoice, details);
     const cautious = cautiousCounterplay(this, efficientChoice, details);
     const choice = cautious.choice;
     if (info) info.push(...details);
