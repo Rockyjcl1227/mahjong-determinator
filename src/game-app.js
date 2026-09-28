@@ -463,10 +463,11 @@ function matchingLegalDiscard(entry, legalDiscards = []) {
 
 function ownHandHTML(player) {
   const entries = tilesFromShoupai(player.shoupai);
-  const canDiscard = decision && ["self-turn", "post-call"].includes(decision.kind);
+  const activeDecision = decision || human?.pending;
+  const canDiscard = activeDecision && ["self-turn", "post-call"].includes(activeDecision.kind);
   const selectableDiscards = riichiMode
-    ? (decision?.riichiTiles || [])
-    : (decision?.legalDiscards || []);
+    ? (activeDecision?.riichiTiles || [])
+    : (activeDecision?.legalDiscards || []);
   return entries.map((entry) => {
     const legalDiscard = canDiscard ? matchingLegalDiscard(entry, selectableDiscards) : null;
     const legal = Boolean(legalDiscard);
@@ -475,7 +476,7 @@ function ownHandHTML(player) {
       discard: legalDiscard || entry.discard,
       drawn: entry.drawn,
       disabled: !legal,
-      recommended: adviceEnabled && legal && decision.recommendation === legalDiscard,
+      recommended: adviceEnabled && legal && activeDecision.recommendation === legalDiscard,
     });
     if (!legal) return tile;
     let preview = "";
@@ -538,6 +539,10 @@ function renderTable() {
   const seats = relativeSeats(humanSeat);
   const own = playerInfo(seats.bottom);
   const activeDecision = decision || human?.pending;
+  const isDiscardTurn = ["self-turn", "post-call"].includes(activeDecision?.kind);
+  const turnPrompt = isDiscardTurn
+    ? `<div class="turn-prompt" role="status"><i></i><span>${riichiMode ? "选择立直舍牌" : activeDecision.kind === "post-call" ? "副露后，请点手牌舍牌" : own.riichi ? "立直中，请点摸到的牌" : "轮到你，点击手牌舍牌"}</span></div>`
+    : "";
   const winAction = activeDecision?.canWin
     ? `<button class="table-win-action" type="button" data-table-win><b>${activeDecision.kind === "self-turn" ? "自摸" : activeDecision.kind === "chankan" ? "抢杠" : "胡"}</b><small>和牌成立</small></button>`
     : "";
@@ -564,6 +569,7 @@ function renderTable() {
         </div>
       </div>
       ${meldsHTML(own.shoupai)}
+      ${turnPrompt}
       <div class="own-hand" aria-label="你的手牌">${ownHandHTML(own)}</div>
     </section>`;
 }
@@ -636,13 +642,10 @@ function renderDecisionDock() {
     elements.dock.innerHTML = `
       <div class="dock-status active"><i></i><div><strong>${prompt}</strong><span>${riichiMode ? "只能选择可立直的舍牌，再次点击立直可取消" : "直接点击手牌即可舍牌，发光牌是 AI 首选"}</span></div></div>
       <div class="action-buttons">
-        ${decision.canWin ? '<button class="action-win is-ai-best" data-action="win"><b>自摸</b><small>AI 首选</small></button>' : '<button type="button" disabled><b>胡</b></button>'}
-        ${(decision.kans || []).map((meld) => `<button class="meld-choice ${decision.recommendedKan === meld ? "is-ai-best" : ""}" data-action="kan" data-meld="${escapeHTML(meld)}">${meldChoiceHTML(meld, decision.recommendedKan === meld ? "首选" : "可选")}</button>`).join("") || '<button type="button" disabled><b>杠</b></button>'}
-        ${canRiichi ? `<button class="action-riichi ${riichiMode ? "is-selected" : ""}" data-action="riichi"><b>立直</b><small>${riichiMode ? "请选择舍牌" : "听牌宣言"}</small></button>` : '<button type="button" disabled><b>立直</b></button>'}
+        ${decision.canWin ? '<button class="action-win is-ai-best" data-action="win"><b>自摸</b><small>和牌成立</small></button>' : ''}
+        ${(decision.kans || []).map((meld) => `<button class="meld-choice ${decision.recommendedKan === meld ? "is-ai-best" : ""}" data-action="kan" data-meld="${escapeHTML(meld)}">${meldChoiceHTML(meld, decision.recommendedKan === meld ? "首选" : "可选")}</button>`).join("")}
+        ${canRiichi ? `<button class="action-riichi ${riichiMode ? "is-selected" : ""}" data-action="riichi"><b>立直</b><small>${riichiMode ? "请选择舍牌" : "听牌宣言"}</small></button>` : ''}
         <button class="action-recommend" data-action="recommend"><b>切牌</b><small>${tileName(decision.recommendation)}</small></button>
-        <button type="button" disabled><b>吃</b></button>
-        <button type="button" disabled><b>碰</b></button>
-        <button type="button" disabled><b>过</b></button>
       </div>`;
     return;
   }
@@ -660,18 +663,16 @@ function renderDecisionDock() {
   const expandedCalls = callGroups[callMenuType] || [];
   const categoryButton = (type, label, choices) => choices.length
     ? `<button class="call-category ${callMenuType === type ? "is-selected" : ""}" data-action="expand-call" data-call-type="${type}"><b>${label}</b><small>${choices.length > 1 ? `${choices.length} 种选择` : "查看组合"}</small></button>`
-    : `<button type="button" disabled><b>${label}</b></button>`;
+    : "";
   elements.dock.innerHTML = `
     <div class="dock-status call ai-action-opinion"><i></i><div><strong>${decision.kind === "chankan" ? "可以抢杠" : `${tileName(decision.tile)}可以响应`}</strong><span><b>AI 建议：${escapeHTML(recommendedAction)}</b> · ${escapeHTML(recommendedReason)}</span></div></div>
     <div class="action-buttons">
-      ${decision.canWin ? '<button class="action-win is-ai-best" data-action="win"><b>胡</b><small>AI 首选</small></button>' : '<button type="button" disabled><b>胡</b></button>'}
+      ${decision.canWin ? '<button class="action-win is-ai-best" data-action="win"><b>胡</b><small>和牌成立</small></button>' : ''}
+      <button class="action-pass ${!decision.canWin && !decision.recommendedCall ? "is-ai-best" : ""}" data-action="pass"><b>过</b><small>${!decision.canWin && !decision.recommendedCall ? "AI 首选" : "不响应"}</small></button>
       ${categoryButton("chi", "吃", chiCalls)}
       ${categoryButton("pon", "碰", ponCalls)}
       ${categoryButton("kan", "杠", kanCalls)}
       ${expandedCalls.map((meld) => `<button class="meld-choice ${decision.recommendedCall === meld ? "is-ai-best" : ""}" data-action="call" data-meld="${escapeHTML(meld)}">${meldChoiceHTML(meld, optionLabel(meld))}</button>`).join("")}
-      <button type="button" disabled><b>立直</b></button>
-      <button type="button" disabled><b>切牌</b></button>
-      <button class="action-pass ${!decision.canWin && !decision.recommendedCall ? "is-ai-best" : ""}" data-action="pass"><b>过</b><small>${!decision.canWin && !decision.recommendedCall ? "AI 首选" : "不响应"}</small></button>
     </div>`;
 }
 
