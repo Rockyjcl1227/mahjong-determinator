@@ -669,8 +669,17 @@ body { overflow-x:hidden; }
   font-size:11px;
   font-weight:700;
 }
+.mahjong-stage:has(.table-win-action) .turn-prompt { display:none; }
 .turn-prompt i { width:6px; height:6px; flex:none; border-radius:50%; background:var(--gold-hot); box-shadow:0 0 9px var(--gold-hot); }
 .turn-prompt span { overflow:hidden; text-overflow:ellipsis; }
+.seat-left .meld-row {
+  top:calc(50% - 155px);
+  transform:rotate(90deg) scale(.9);
+}
+.seat-right .meld-row {
+  top:calc(50% + 155px);
+  transform:rotate(-90deg) scale(.9);
+}
 .table-control-strip { display:grid; min-height:42px; margin:3px 3px 0; padding:4px 8px; }
 .tactical-open b,.autoplay-control b { font-size:11px; }
 .tactical-open small,.autoplay-control small { font-size:9px; }
@@ -728,4 +737,6 @@ body { overflow-x:hidden; }
     justify-content:flex-start;
   }
   .table-control-strip { display:grid; grid-template-columns:1fr auto; }
+  .seat-left .meld-row { top:calc(50% - 128px); transform:rotate(90deg) scale(.76); }
+  .seat-right .meld-row { top:calc(50% + 128px); transform:rotate(-90deg) scale(.76); }
 }
