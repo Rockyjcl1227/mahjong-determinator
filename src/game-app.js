@@ -1,3 +1,5 @@
+import { portrait } from "./figures.js";
+const figures = [null, ...[1,2,3].map(id=>portrait(id,(2-id)*.15))];
 import Majiang from "@kobalab/majiang-core";
 import { HumanPlayer } from "./human-player.js";
 import { MLeagueGame } from "./mleague-game.js";
@@ -14,6 +16,7 @@ import {
 } from "./game-utils.js";
 
 const $ = (selector) => document.querySelector(selector);
+$("#rivals").innerHTML = ["赤木","傀","瓦西子"].map((name,i)=>`<figure><img src="${figures[i+1]}" alt=""><figcaption>${name}</figcaption></figure>`).join("");
 const HUMAN_NAME = "乐乐";
 const PLAYER_NAMES = [HUMAN_NAME, "赤木", "傀", "瓦西子"];
 const AI_META = [
@@ -165,7 +168,7 @@ async function hydrateIdentityAndCloud() {
     }
   } catch {
     $("#identityStatus").textContent = "本地试玩档案";
-    $("#identityDetail").textContent = "云端暂不可用，进度仍保存在本机";
+    $("#identityDetail").textContent = "对局进度与最近一次完赛记录保存在此浏览器";
   } finally {
     showLobby();
   }
@@ -212,13 +215,14 @@ function trainingChoices(shoupai) {
     try {
       const after = shoupai.clone().dapai(entry.discard);
       const shanten = Majiang.Util.xiangting(after);
-      const waits = shanten === 0 ? Majiang.Util.tingpai(after) : [];
-      choices.push({ tile: entry.code, discard: entry.discard, shanten, waits });
+      const waits = Majiang.Util.tingpai(after);
+      const outs = waits.reduce((sum,p) => sum + 4 - shoupai._bingpai[p[0]][+p[1] || 5],0);
+      choices.push({ tile: entry.code, discard: entry.discard, shanten, waits, outs });
     } catch {
       // Ignore impossible candidates from malformed training input.
     }
   }
-  return choices.sort((a, b) => a.shanten - b.shanten || b.waits.length - a.waits.length);
+  return choices.sort((a, b) => a.shanten - b.shanten || b.outs - a.outs);
 }
 
 function renderTrainingProblem() {
@@ -228,7 +232,7 @@ function renderTrainingProblem() {
   const best = choices[0];
   $("#trainingRound").textContent = problem.round;
   $("#trainingPrompt").textContent = `${problem.note}：你会切哪张？`;
-  $("#trainingHand").innerHTML = tilesFromShoupai(shoupai).map((entry) => `<button data-training-discard="${escapeHTML(entry.discard)}" aria-label="切${tileName(entry.code)}">${tileHTML(entry.code, { small: true })}</button>`).join("");
+  $("#trainingHand").innerHTML = tilesFromShoupai(shoupai).map((entry) => `<button data-training-discard="${entry.code}" aria-label="切${tileName(entry.code)}">${tileHTML(entry.code, { small: true })}</button>`).join("");
   $("#trainingResult").innerHTML = '<span>选择一张牌后显示分析</span>';
   $("#trainingHand").dataset.best = best?.discard || "";
   $("#trainingHand").dataset.choices = JSON.stringify(choices);
@@ -240,7 +244,7 @@ function openTraining() {
 }
 
 function renderReview() {
-  const session = activeSession || loadSession(window.localStorage);
+  const session = activeSession || loadSession(window.localStorage) || loadSession(window.localStorage, "akagi:last");
   const actions = session?.actions || [];
   const discards = actions.filter((action) => action.type === "discard");
   const calls = actions.filter((action) => ["call", "kan"].includes(action.type));
@@ -256,6 +260,9 @@ function renderReview() {
     const context = action.context;
     const location = `${context.round} · ${context.honba} 本场 · 第 ${context.turn} 巡`;
     if (action.type === "discard") {
+      const [actual, suggested] = context.comparison || [];
+      const describe = c => shantenLabel(Number(c.shanten)) + " · 进张 " + Number(c.outs) + " 张" + (c.danger == null ? "" : " · 立直危险指数 " + Number(c.danger).toFixed(1));
+      if (actual && suggested) return `<article><b>${escapeHTML(location)}</b><span>实战切 ${tileName(action.tile)}　${describe(actual)}</span><small>建议切 ${tileName(context.recommendation)}　${describe(suggested)}</small></article>`;
       return `<article><b>${escapeHTML(location)}</b><span>你切 ${tileName(action.tile)}${context.recommendation ? `，AI 当时首选 ${tileName(context.recommendation)}` : ""}</span><small>${context.shanten === 0 ? "当时处于听牌状态" : `${context.shanten} 向听`} · 可回看这一巡的牌效与危险度取舍</small></article>`;
     }
     return `<article><b>${escapeHTML(location)}</b><span>你选择了${action.type === "pass" ? "跳过" : action.type === "call" ? "副露" : action.type === "kan" ? "杠" : "和牌"}</span><small>结合当时公开信息复核速度、打点与守备收益</small></article>`;
@@ -263,10 +270,10 @@ function renderReview() {
   $("#reviewContent").innerHTML = session ? `
     <div class="review-hero"><span>AI 综合印象</span><h3>${grade}</h3><p>这是基于你的已保存操作生成的阶段性评价，不读取任何未公开的对手暗牌。</p></div>
     <div class="review-metrics"><div><b>${actions.length}</b><span>已记录决策</span></div><div><b>${discards.length}</b><span>舍牌</span></div><div><b>${calls.length}</b><span>吃碰杠</span></div><div><b>${passes.length}</b><span>主动跳过</span></div></div>
-    <div class="review-insights"><article><b>进攻节奏</b><p>${riichi ? `已完成 ${riichi} 次立直宣言，门清收益意识明确。` : "暂未记录立直，后续会重点观察门清与副露之间的取舍。"}</p></article><article><b>决策边界</b><p>从现在开始逐巡保存局、本场、巡目、手牌状态与当时 AI 首选；旧牌谱没有的字段不会伪造。</p></article><article><b>当前建议</b><p>${calls.length ? "副露前继续比较向听推进和打点损失，不要只看能不能鸣牌。" : "保持门清的同时，注意不要为了立直牺牲过多有效牌。"}</p></article></div>
+    <div class="review-insights"><article><b>进攻节奏</b><p>${riichi ? `已完成 ${riichi} 次立直宣言，门清收益意识明确。` : "暂未记录立直，后续会重点观察门清与副露之间的取舍。"}</p></article><article><b>决策边界</b><p>进张按自手和公开牌计算。危险指数仅针对已立直的对手，不能排除默听。</p></article><article><b>当前建议</b><p>${calls.length ? "副露前继续比较向听推进和打点损失，不要只看能不能鸣牌。" : "保持门清的同时，注意不要为了立直牺牲过多有效牌。"}</p></article></div>
     ${momentHTML}
     <small>本次半庄已进行约 ${duration} 分钟</small>` : '<div class="review-empty"><b>还没有可复盘的半庄</b><p>先完成几巡对局，AI 才能根据真实操作给出评价。</p></div>';
-  $("#reviewContinueButton").disabled = !session;
+  $("#reviewContinueButton").hidden = !loadSession(window.localStorage);
 }
 
 function openReview() {
@@ -387,13 +394,13 @@ function playerInfo(seat) {
 function opponentSeatHTML(position, seat) {
   const player = playerInfo(seat);
   const count = concealedTileCount(player.shoupai);
-  const meta = AI_META.find((item) => item.id === player.id) || AI_META[0];
+
   const movement = aiThoughts.get(player.id);
   const belief = inferOpponent(game.model, seat, movement);
   return `
     <section class="seat seat-${position} ${player.turn ? "is-turn" : ""} ${player.riichi ? "has-riichi" : ""}">
       <div class="player-identity">
-        <span class="player-avatar avatar-${player.id}">${escapeHTML(meta.code)}<i>AI</i></span>
+        <span class="player-avatar avatar-${player.id}"><img src="${figures[player.id]}" alt=""></span>
         <div class="player-plate">
           <span class="seat-wind"><b>${WIND_NAMES[seat]}</b><small>${TABLE_RELATIONS[position]}</small></span>
           <div><strong>${escapeHTML(player.name)}</strong><small>${formatPoints(player.score)}${player.dealer ? " · 亲家" : ""}</small></div>
@@ -538,14 +545,6 @@ function renderTable() {
   const humanSeat = Number.isInteger(human?._menfeng) ? human._menfeng : seatForPlayer(model, 0);
   const seats = relativeSeats(humanSeat);
   const own = playerInfo(seats.bottom);
-  const activeDecision = decision || human?.pending;
-  const isDiscardTurn = ["self-turn", "post-call"].includes(activeDecision?.kind);
-  const turnPrompt = isDiscardTurn
-    ? `<div class="turn-prompt" role="status"><i></i><span>${riichiMode ? "选择立直舍牌" : activeDecision.kind === "post-call" ? "副露后，请点手牌舍牌" : own.riichi ? "立直中，请点摸到的牌" : "轮到你，点击手牌舍牌"}</span></div>`
-    : "";
-  const winAction = activeDecision?.canWin
-    ? `<button class="table-win-action" type="button" data-table-win><b>${activeDecision.kind === "self-turn" ? "自摸" : activeDecision.kind === "chankan" ? "抢杠" : "胡"}</b><small>和牌成立</small></button>`
-    : "";
   const coachPeek = adviceEnabled && decision && ["self-turn", "post-call"].includes(decision.kind)
     ? `<button class="coach-peek" data-open-coach type="button"><span>AI 战术</span>${tileHTML(decision.recommendation, { mini: true })}<b>${tileName(decision.recommendation)}</b><small>${escapeHTML(decision.mode)} · 点击看依据</small></button>`
     : '<button class="coach-peek idle" data-open-coach type="button"><span>AI 战术</span><b>正在读牌</b><small>点击查看三家推断</small></button>';
@@ -558,7 +557,6 @@ function renderTable() {
     ${opponentSeatHTML("left", seats.left)}
     ${opponentSeatHTML("right", seats.right)}
     ${tableCenterHTML(model, seats, humanSeat)}
-    ${winAction}
     <section class="seat seat-bottom ${own.turn ? "is-turn" : ""} ${own.riichi ? "has-riichi" : ""}">
       <div class="player-identity own-identity">
         <span class="player-avatar avatar-human">乐</span>
@@ -569,7 +567,6 @@ function renderTable() {
         </div>
       </div>
       ${meldsHTML(own.shoupai)}
-      ${turnPrompt}
       <div class="own-hand" aria-label="你的手牌">${ownHandHTML(own)}</div>
     </section>`;
 }
@@ -618,34 +615,26 @@ function renderDecisionDock() {
       : responsePending
         ? "正在判断吃、碰、杠、荣和或跳过"
         : autoplay ? "关闭托管即可接手" : "轮到你时对应按钮会自动点亮";
-    elements.dock.hidden = true;
+    elements.dock.hidden = false;
     elements.dock.innerHTML = `
       <div class="dock-status ${ownTurnPending || responsePending ? "restoring" : ""}"><i class="thinking-dot"></i><div><strong>${statusTitle}</strong><span>${statusDetail}</span></div></div>
-      <div class="action-buttons action-buttons-resident" aria-label="常驻操作区">
-        <button type="button" disabled><b>胡</b></button>
-        <button type="button" disabled><b>吃</b></button>
-        <button type="button" disabled><b>碰</b></button>
-        <button type="button" disabled><b>杠</b></button>
-        <button type="button" disabled><b>立直</b></button>
-        <button type="button" disabled><b>过</b></button>
-      </div>`;
+      `;
     return;
   }
 
   if (["self-turn", "post-call"].includes(decision.kind)) {
     const canRiichi = decision.riichiTiles?.length > 0;
-    const hasSpecialAction = Boolean(decision.canWin || decision.kans?.length || canRiichi);
-    elements.dock.hidden = !hasSpecialAction;
+    elements.dock.hidden = false;
     const prompt = riichiMode
       ? `请选择立直舍牌 · ${decision.riichiTiles.length} 种候选已点亮`
       : decision.kind === "post-call" ? "副露后请选择舍牌" : "轮到你了";
     elements.dock.innerHTML = `
-      <div class="dock-status active"><i></i><div><strong>${prompt}</strong><span>${riichiMode ? "只能选择可立直的舍牌，再次点击立直可取消" : "直接点击手牌即可舍牌，发光牌是 AI 首选"}</span></div></div>
+      <div class="dock-status active"><i></i><div><strong>${prompt}</strong><span>${riichiMode ? "只能选择可立直的舍牌，再次点击立直可取消" : "直接点击手牌即可舍牌，立直需单独选择"}</span></div></div>
       <div class="action-buttons">
         ${decision.canWin ? '<button class="action-win is-ai-best" data-action="win"><b>自摸</b><small>和牌成立</small></button>' : ''}
         ${(decision.kans || []).map((meld) => `<button class="meld-choice ${decision.recommendedKan === meld ? "is-ai-best" : ""}" data-action="kan" data-meld="${escapeHTML(meld)}">${meldChoiceHTML(meld, decision.recommendedKan === meld ? "首选" : "可选")}</button>`).join("")}
-        ${canRiichi ? `<button class="action-riichi ${riichiMode ? "is-selected" : ""}" data-action="riichi"><b>立直</b><small>${riichiMode ? "请选择舍牌" : "听牌宣言"}</small></button>` : ''}
-        <button class="action-recommend" data-action="recommend"><b>切牌</b><small>${tileName(decision.recommendation)}</small></button>
+        ${canRiichi ? `<button class="action-riichi ${riichiMode ? "is-selected" : ""}" data-action="riichi"><b>${riichiMode ? "取消立直" : "立直"}</b><small>${riichiMode ? "请选择舍牌" : "听牌宣言"}</small></button>` : ''}
+        ${adviceEnabled && !riichiMode && decision.recommendation ? `<button class="action-recommend" data-action="recommend"><b>切 ${tileName(decision.recommendation)}</b><small>按建议舍牌</small></button>` : ""}
       </div>`;
     return;
   }
@@ -747,7 +736,6 @@ function renderCoach() {
     return;
   }
   const best = decision.alternatives?.[0];
-  const criteria = decision.criteria || { shanten: 40, ukeire: 25, value: 20, safety: 15 };
   elements.coach.innerHTML = `
     <div class="coach-mode"><span>${escapeHTML(decision.mode || "科学牌效")}</span><p>${escapeHTML(decision.reason || "综合牌效与危险度")}</p></div>
     <div class="coach-primary">
@@ -756,19 +744,14 @@ function renderCoach() {
       ${decision.recommendedRiichi ? '<em>建议立直</em>' : ""}
     </div>
     ${decision.stepBack ? '<div class="stepback-warning"><b>允许退向听</b><span>这里只因检测到明确威胁；普通牌效模式禁止无理由后退。</span></div>' : ""}
-    <div class="criteria-grid">
-      <span style="--weight:${criteria.shanten}%"><b>向听</b><i></i><em>${criteria.shanten}%</em></span>
-      <span style="--weight:${criteria.ukeire}%"><b>受入</b><i></i><em>${criteria.ukeire}%</em></span>
-      <span style="--weight:${criteria.value}%"><b>打点</b><i></i><em>${criteria.value}%</em></span>
-      <span style="--weight:${criteria.safety}%"><b>安全</b><i></i><em>${criteria.safety}%</em></span>
-    </div>
-    <div class="risk-readout"><span>防守判断</span><b>${dangerLabel(best?.danger || 0)}</b><i style="--risk:${Math.min(100, (best?.danger || 0) * 6)}%"></i></div>
+
+    <div class="risk-readout"><span>防守判断</span><b>${decision.riskAvailable ? dangerLabel(best?.danger || 0) : "暂无立直风险数据"}</b><i style="--risk:${Math.min(100, (best?.danger || 0) * 6)}%"></i></div>
     <div class="coach-list">
       ${(decision.alternatives || []).map((item, index) => `
         <button data-coach-discard="${escapeHTML(item.discard)}">
           <span>${index + 1}</span>${tileHTML(item.discard, { mini: true })}
           <div><b>${tileName(item.discard)}</b><small>${shantenLabel(item.shanten)} · 受入 ${item.ukeire}</small></div>
-          <em class="${item.danger >= 8 ? "hot" : ""}">${item.danger ? item.danger.toFixed(1) : "安全"}</em>
+          <em class="${item.danger >= 8 ? "hot" : ""}">${decision.riskAvailable ? item.danger.toFixed(1) : "—"}</em>
         </button>`).join("")}
     </div>`;
 }
@@ -1074,6 +1057,7 @@ function gameView() {
       roundResult = null;
       replaying = false;
       replayQueue = [];
+      if (activeSession) persistSession(window.localStorage, activeSession, "akagi:last");
       clearSession(window.localStorage);
       clearCloudSession();
       setSaveBadge("半庄已结算", "complete");
@@ -1107,6 +1091,10 @@ function submitHuman(action, record = true) {
       turn: Math.max(1, riverTiles(game.model.he[human._menfeng]).length + 1),
       hand: human.shoupai?.toString?.() || "",
       shanten: human.shoupai ? Majiang.Util.xiangting(human.shoupai) : null,
+      comparison: action.type === "discard" ? [action.tile, decision?.recommendation].map(p => {
+        const c = decision?.candidates?.find(item => item.discard === p);
+        return c ? { shanten:c.shanten, outs:c.ukeire, danger:decision.riskAvailable ? c.danger : null } : null;
+      }) : null,
       recommendation: decision?.recommendation || null,
       decisionKind: decision?.kind || null,
     },
@@ -1188,7 +1176,7 @@ function handleAIThought(id, thought) {
   aiThoughts.set(id, thought);
   if (!replaying) {
     renderAIRoster();
-    renderTable();
+    if (!decision) renderTable();
   }
 }
 
@@ -1230,7 +1218,7 @@ function startNewGame({ resume = false } = {}) {
   }
 
   human = new HumanPlayer(handleDecision);
-  const players = [human, new VisibleAI(handleAIThought), new VisibleAI(handleAIThought), new VisibleAI(handleAIThought)];
+  const players = [human, ...[1,2,3].map(() => new VisibleAI(handleAIThought, activeSession.policy ?? 1))];
   game = new MLeagueGame(
     players,
     () => {},
@@ -1258,16 +1246,12 @@ function submitRecommended() {
   submitHuman({
     type: "discard",
     tile,
-    riichi: riichiMode || decision.recommendedRiichi,
+    riichi: riichiMode,
   });
 }
 
 elements.stage.addEventListener("click", (event) => {
-  if (event.target.closest("[data-table-win]")) {
-    const activeDecision = decision || human?.pending;
-    if (activeDecision?.canWin) submitHuman({ type: "win" });
-    return;
-  }
+
   if (event.target.closest("[data-center-console]")) {
     showPointDiff = !showPointDiff;
     renderTable();
@@ -1349,11 +1333,14 @@ $("#trainingHand").addEventListener("click", (event) => {
   const button = event.target.closest("[data-training-discard]");
   if (!button) return;
   const choices = JSON.parse($("#trainingHand").dataset.choices || "[]");
-  const selected = choices.find((item) => item.discard === button.dataset.trainingDiscard);
+  const selected = choices.find((item) => item.tile === button.dataset.trainingDiscard);
   const best = choices[0];
   $("#trainingHand").querySelectorAll("button").forEach((item) => item.classList.toggle("is-selected", item === button));
-  const optimal = selected?.discard === best?.discard;
-  $("#trainingResult").innerHTML = `<div class="${optimal ? "is-good" : "is-review"}"><b>${optimal ? "判断一致" : "可以再想一步"}</b><span>你选择切 ${tileName(selected?.tile)}：${selected?.shanten < 0 ? "和牌形" : `${selected?.shanten} 向听`}。AI 首选切 ${tileName(best?.tile)}：${best?.shanten} 向听${best?.waits?.length ? `，听 ${best.waits.map(tileName).join("、")}` : ""}。</span></div>`;
+  if (!selected) return;
+  const ties = choices.filter(c => c.shanten === best.shanten && c.outs === best.outs);
+  const optimal = ties.includes(selected);
+  const describe = c => shantenLabel(c.shanten) + " · " + c.waits.length + " 种 " + c.outs + " 张";
+  $("#trainingResult").innerHTML = `<div class="${optimal ? "is-good" : "is-review"}"><b>${optimal ? "牌效最优" : "还有更快的选择"} · 切 ${tileName(selected.tile)}</b><span>${describe(selected)} ｜ 有效牌 ${selected.waits.map(tileName).join("、") || "无"}</span><span>最优切牌 ${ties.map(c=>tileName(c.tile)).join(" / ")} ｜ ${describe(best)}</span></div>`;
 });
 document.querySelectorAll("[data-feature-close]").forEach((button) => button.addEventListener("click", () => closeFeature(button.dataset.featureClose)));
 $("#reviewContinueButton").addEventListener("click", () => {

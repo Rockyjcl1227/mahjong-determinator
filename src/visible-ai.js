@@ -162,10 +162,29 @@ function cautiousCounterplay(player, original, details) {
   };
 }
 
+// In a slow hand against multiple riichi, prefer a discard all opponents
+// have already discarded. Never override a declaration or a tenpai push.
+export function protectFold(player, original) {
+  if (original.endsWith("*") || player.shoupai.lizhi || publicThreatState(player).riichiCount < 2
+      || Majiang.Util.xiangting(player.shoupai) < 2) return original;
+  const safe = p => player._model.he.every((river, seat) => seat === player._menfeng
+    || river._pai.some(t => normalizedTile(t) === normalizedTile(p)));
+  if (safe(original)) return original;
+  const distance = p => Majiang.Util.xiangting(player.shoupai.clone().dapai(p));
+  const limit = distance(original);
+  const options = player.get_dapai(player.shoupai).filter(safe).map(p => ({
+    p, distance: distance(p), cost: doraRetention(player, p),
+    outs: remainingUkeire(player, player.shoupai.clone().dapai(p)),
+  })).filter(o => o.distance <= limit && o.cost <= doraRetention(player, original));
+  options.sort((a,b) => a.distance - b.distance || b.outs - a.outs);
+  return options[0]?.p || original;
+}
+
 export class VisibleAI extends MajiangAI {
-  constructor(onThought = () => {}) {
+  constructor(onThought = () => {}, policy = 2) {
     super();
     this.onThought = onThought;
+    this.policy = policy;
   }
 
   emitThought(thought) {
@@ -178,7 +197,10 @@ export class VisibleAI extends MajiangAI {
     const details = [];
     const engineChoice = super.select_dapai(details);
     const efficientChoice = efficientStandardDiscard(this, engineChoice, details);
-    const cautious = cautiousCounterplay(this, efficientChoice, details);
+    const defended = this.policy >= 2 ? protectFold(this, efficientChoice) : efficientChoice;
+    const cautious = defended === efficientChoice
+      ? cautiousCounterplay(this, efficientChoice, details)
+      : { choice: defended, mode: "多家立直·全员现物" };
     const choice = preserveLastTurnTenpai(this, cautious.choice);
     if (info) info.push(...details);
     const selected = details.find((item) => !item.m && item.p === clean(choice).slice(0, 2)) || {};

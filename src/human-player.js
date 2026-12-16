@@ -1,3 +1,4 @@
+import { remainingUkeire } from "./visible-ai.js";
 import Majiang from "@kobalab/majiang-core";
 import MajiangAI from "@kobalab/majiang-ai";
 
@@ -67,16 +68,13 @@ export class HumanPlayer extends MajiangAI {
     const riichiThreats = (this._model?.shoupai || []).filter((hand, seat) => seat !== this._menfeng && hand?.lizhi).length;
     const openThreats = (this._model?.shoupai || []).filter((hand, seat) => seat !== this._menfeng && (hand?._fulou?.length || 0) >= 2).length;
     const hasThreat = riichiThreats > 0 || openThreats > 0;
-    const remaining = this._suanpai?.get_paishu?.();
     const dangerFor = this._suanpai?.suan_weixian_all?.(this.shoupai._bingpai);
     const detailFor = (discard) => {
       const base = discard.slice(0, 2);
       const match = info.find((item) => item.p === base && !item.m) || {};
       const after = this.shoupai.clone().dapai(discard);
       const shanten = Majiang.Util.xiangting(after);
-      const ukeire = Majiang.Util.tingpai(after)
-        .map((tile) => remaining?.[tile[0]]?.[Number(tile[1]) || 5] || 0)
-        .reduce((sum, value) => sum + value, 0);
+      const ukeire = remainingUkeire(this, after);
       return {
         discard,
         ev: Number.isFinite(match.ev) ? match.ev : 0,
@@ -118,6 +116,8 @@ export class HumanPlayer extends MajiangAI {
       recommendation,
       recommendedRiichi: engineRecommendation.endsWith("*") && cleanDiscard(engineRecommendation) === recommendation,
       alternatives,
+      candidates,
+      riskAvailable: Boolean(dangerFor),
       shanten: currentShanten,
       legalDiscards,
       riichiTiles,

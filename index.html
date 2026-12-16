@@ -13,7 +13,7 @@
     <meta name="twitter:description" content="规范日麻牌桌、三家独立 AI、对手读牌与完整 M.LEAGUE 东南战。" />
     <meta name="twitter:image" content="__SITE_ORIGIN__/public/og-v2.png" />
     <title>AKAGI ARENA · M.LEAGUE AI 麻将</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=6" />
   </head>
   <body>
     <div class="ambient-lights" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -76,9 +76,9 @@
       <div class="lobby-card lobby-stage">
         <div class="lobby-art">
         <span class="lobby-kicker">AKAGI ARENA</span>
-        <h1>和三家 AI<br><em>打一场科学麻将</em></h1>
-        <p>完整四人东南战。M.LEAGUE 规则、赤五各一枚、三家独立决策与对手读牌。</p>
-        <div class="lobby-tiles" aria-label="赤五牌组"><span><img src="/public/tiles/Man5-Dora.png" alt="赤五万"></span><span><img src="/public/tiles/Pin5-Dora.png" alt="赤五筒"></span><span><img src="/public/tiles/Sou5-Dora.png" alt="赤五索"></span></div>
+        <h1>麻将决断局</h1>
+        <p>与三位 AI 对局，在每一巡练习攻守取舍。</p>
+        <div id="rivals"></div>
         </div>
         <div class="identity-line"><span id="identityIcon">游</span><div><b id="identityStatus">正在确认登录身份…</b><small id="identityDetail">牌局会先保存在本机</small></div></div>
         <label class="name-field"><span>桌上昵称</span><input id="playerNameInput" maxlength="12" value="乐乐" autocomplete="nickname" readonly /></label>
@@ -97,7 +97,7 @@
       <div class="feature-shell training-shell">
         <header><div><span>DECISION LAB</span><h2>何切训练</h2><p>点击一张牌，比较你的选择与 AI 的牌效判断。</p></div><button data-feature-close="training" aria-label="关闭">×</button></header>
         <div class="training-board">
-          <div class="training-context"><span id="trainingRound">东一局 · 第 7 巡</span><b id="trainingPrompt">这一巡，你会切哪张？</b><small>优先比较向听数，其次比较有效牌种类。</small></div>
+          <div class="training-context"><span id="trainingRound">东一局 · 第 7 巡</span><b id="trainingPrompt">这一巡，你会切哪张？</b><small>先比向听，再比进张总数。只扣除手牌中已见的牌。</small></div>
           <div class="training-hand" id="trainingHand"></div>
           <div class="training-result" id="trainingResult"><span>选择一张牌后显示分析</span></div>
         </div>
@@ -122,6 +122,6 @@
       <a href="https://m-league.jp/about/" target="_blank" rel="noreferrer">查看 M.LEAGUE 官方规则原文 ↗</a>
     </dialog>
 
-    <script src="./dist/game-app.js" defer></script>
+    <script src="./dist/game-app.js?v=6" defer></script>
   </body>
 </html>

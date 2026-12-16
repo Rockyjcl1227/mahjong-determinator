@@ -8,6 +8,7 @@ function validAction(action) {
 export function createSession(seed, qijia, autoplay = false) {
   return {
     version: 2,
+    policy: 2,
     seed: Number(seed) >>> 0,
     qijia: Number(qijia) & 3,
     actions: [],
@@ -17,9 +18,9 @@ export function createSession(seed, qijia, autoplay = false) {
   };
 }
 
-export function loadSession(storage) {
+export function loadSession(storage, key = SAVE_KEY) {
   try {
-    const session = JSON.parse(storage?.getItem(SAVE_KEY) || "null");
+    const session = JSON.parse(storage?.getItem(key) || "null");
     if (!session || session.version !== 2) return null;
     if (!Number.isInteger(session.seed) || !Number.isInteger(session.qijia)) return null;
     if (!Array.isArray(session.actions) || session.actions.length > 2000) return null;
@@ -35,11 +36,11 @@ export function loadSession(storage) {
   }
 }
 
-export function persistSession(storage, session) {
+export function persistSession(storage, session, key = SAVE_KEY) {
   if (!storage || !session) return;
   try {
     session.updatedAt = new Date().toISOString();
-    storage.setItem(SAVE_KEY, JSON.stringify(session));
+    storage.setItem(key, JSON.stringify(session));
   } catch {
     // The game remains playable when storage is unavailable (for example, strict privacy mode).
   }

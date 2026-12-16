@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import Majiang from '@kobalab/majiang-core';
 import { MLeagueGame } from '../src/mleague-game.js';
 import { createMLeagueRule } from '../src/mleague-rules.js';
-import { efficientStandardDiscard, remainingUkeire, preserveLastTurnTenpai } from '../src/visible-ai.js';
+import { protectFold, efficientStandardDiscard, remainingUkeire, preserveLastTurnTenpai } from '../src/visible-ai.js';
 
 test('efficiency correction preserves a defensive discard against riichi', () => {
   const player = {
@@ -65,4 +65,18 @@ test('last-cycle formal tenpai uses only a discard safe against all three oppone
   player._model.he[3]._pai = ['p2'];
   player.shan.paishu = 25;
   assert.equal(preserveLastTurnTenpai(player, 's5'), 's5', 'midgame keeps engine shape improvement');
+});
+
+test('against double riichi prefer a universal genbutsu without losing speed', () => {
+  const player = {
+    shoupai: Majiang.Shoupai.fromString('m147p147s147z12345'),
+    _menfeng: 0,
+    _model: { shoupai:[{}, {lizhi:true}, {lizhi:true}, {}],
+      he:[[], ['z1'], ['z1_'], ['z1']].map(_pai=>({_pai})) },
+    get_dapai:()=>['z1','z2'],
+    _suanpai:{_paishu:{m:[],p:[],s:[],z:[]}},
+  };
+  assert.equal(protectFold(player,'z2'),'z1');
+  player._model.he[3]._pai=[];
+  assert.equal(protectFold(player,'z2'),'z2');
 });
