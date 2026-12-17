@@ -114,6 +114,11 @@ function saveProfile() {
 }
 
 async function hydrateIdentityAndCloud() {
+  if (!$("#cloudControls")) {
+    $("#identityStatus").textContent = "游客 · 乐乐";
+    $("#identityDetail").textContent = "免登录游玩，进度自动保存在当前浏览器";
+    return;
+  }
   try {
     const me = await fetch("/api/me", {cache:"no-store"}).then(r=>r.json());
     if(me.authenticated && !me.cloud) throw Error();
@@ -153,8 +158,8 @@ async function transferSave(upload) {
   } catch {status.textContent="存档操作失败，请检查登录状态和网络";}
   finally {$("#backup").disabled=$("#restore").disabled=false;}
 }
-$("#backup").onclick=()=>transferSave(true);
-$("#restore").onclick=()=>transferSave(false);
+$("#backup")?.addEventListener("click",()=>transferSave(true));
+$("#restore")?.addEventListener("click",()=>transferSave(false));
 
 function openTacticalDrawer() {
   renderCoach(); renderAIRoster(); renderEventLog();

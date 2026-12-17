@@ -1,10 +1,20 @@
-# AKAGI ARENA
+# Mahjong Determinator
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-在线体验-000000?logo=vercel&logoColor=white)](https://mahjong-determinator.vercel.app)
+
+[在线试玩](https://mahjong-determinator.vercel.app/) · [何切挑战](https://mahjong-determinator.vercel.app/?practice=1) · [GitHub 源码](https://github.com/Rockyjcl1227/mahjong-determinator)
+
+> 本项目采用 AGPL-3.0 许可证。公开部署修改版本时，请同时向使用者提供对应源代码。
 
 一个可玩的四人立直麻将网页游戏。玩家可以完成整场 M.LEAGUE 规则东南战，对阵三家独立运行的麻将 AI，并选择显示实时 AI 舍牌建议或让 AI 托管自家。
 
 ## 直接运行
 
-需要 Node.js 20 或更高版本：
+线上生产环境已部署至 Vercel：[https://mahjong-determinator.vercel.app](https://mahjong-determinator.vercel.app)。
+
+独立版免登录，进度和错题按浏览器保存。不同域名的本地存档互不共享。何切答题后可复制同题链接，好友答完即可比较选择。暂不支持实时联机。
+
+本地运行和测试推荐 Node.js 24：
 
 ```bash
 npm install
