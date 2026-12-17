@@ -8,7 +8,7 @@ import { createMLeagueRule, MLEAGUE_RULE_FACTS } from "./mleague-rules.js";
 import { VisibleAI } from "./visible-ai.js";
 import { inferOpponent } from "./opponent-belief.js";
 import {
-  clearSession, createSession, loadSession, persistSession, recordAction,
+  clearSession, createSession, loadSession, persistSession, recordAction, portableSave,
 } from "./game-save.js";
 import {
   actionText, concealedTileCount, formatPoints, isRed, meldTiles, normalizedTile,
@@ -284,6 +284,11 @@ function closeFeature(name) {
   if (name==="training" && new URLSearchParams(location.search).has("practice")) history.replaceState(null,"",location.pathname);
 }
 
+function face(code) {
+  const png = tileAsset(code);
+  return __COMPACT_TILES__ ? png.replace("/public/tiles/", "/compact/").replace(".png", ".webp") : png;
+}
+
 function tileHTML(code, options = {}) {
   const classes = ["mj-tile"];
   if (isRed(code)) classes.push("is-red");
@@ -298,7 +303,7 @@ function tileHTML(code, options = {}) {
   if (options.sideways) classes.push("is-sideways");
   if (options.stacked) classes.push("is-stacked");
   const label = escapeHTML(tileName(code));
-  const body = `<img src="${tileAsset(code)}" alt="" draggable="false">${isRed(code) ? '<i aria-hidden="true">赤</i>' : ""}`;
+  const body = `<img src="${face(code)}" alt="" draggable="false">${isRed(code) ? '<i aria-hidden="true">赤</i>' : ""}`;
   if (!options.button) return `<span class="${classes.join(" ")}" title="${label}" aria-label="${label}">${body}</span>`;
   return `<button class="${classes.join(" ")}" type="button" title="${label}" aria-label="舍弃${label}" data-discard="${escapeHTML(options.discard)}" ${options.disabled ? "disabled" : ""}>${body}</button>`;
 }
@@ -1451,9 +1456,35 @@ if(Number.isInteger(shared)&&TRAINING_PROBLEMS[shared]){
   openTraining();
 }
 const tileCache=new Set(["/public/tiles/Back.png"]);
-for(const suit of "mpsz") for(let i=suit==="z"?1:0;i<=(suit==="z"?7:9);i++) tileCache.add(tileAsset(suit+i));
+for(const suit of "mpsz") for(let i=suit==="z"?1:0;i<=(suit==="z"?7:9);i++) tileCache.add(face(suit+i));
 for(const src of tileCache) {
   const image=new Image();
   image.fetchPriority="low";
   image.src=src;
 }
+
+$("#exportSave").onclick=()=>{
+  const current=loadSession(localStorage);
+  if(!current) return alert("暂无未完成的半庄");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(portableSave(current))],{type:"application/json"}));
+  link.download="mahjong-"+Date.now()+".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+$("#importSave").onclick=()=>$("#saveFile").click();
+$("#saveFile").onchange=async event=>{
+  const file=event.target.files[0];
+  event.target.value="";
+  if(!file) return;
+  try {
+    if(file.size>500000) throw Error();
+    const incoming=portableSave(JSON.parse(await file.text()));
+    const current=loadSession(localStorage);
+    if(!confirm("导入 "+incoming.actions.length+" 步半庄进度？仅恢复对局，不含复盘和错题。"+(current?"会替换当前进度，建议先导出。":""))) return;
+    persistSession(localStorage,incoming);
+    if(loadSession(localStorage)?.updatedAt!==incoming.updatedAt) throw Error();
+    hideLobby();
+    startNewGame({resume:true});
+  } catch {alert("导入失败，请检查存档文件和浏览器存储权限。");}
+};

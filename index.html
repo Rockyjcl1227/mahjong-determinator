@@ -13,7 +13,7 @@
     <meta name="twitter:description" content="规范日麻牌桌、三家独立 AI、对手读牌与完整 M.LEAGUE 东南战。" />
     <meta name="twitter:image" content="__SITE_ORIGIN__/public/og-v2.png" />
     <title>AKAGI ARENA · M.LEAGUE AI 麻将</title>
-    <link rel="stylesheet" href="./styles.css?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
   </head>
   <body>
     <div class="ambient-lights" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -83,6 +83,7 @@
         </div>
         <div class="identity-line"><span id="identityIcon">游</span><div><b id="identityStatus">正在确认登录身份…</b><small id="identityDetail">牌局会先保存在本机</small></div></div>
         <div id="cloudControls" hidden><a id="authLink" target="_top" href="/signin-with-chatgpt?return_to=/">ChatGPT 登录</a><button id="backup" hidden>备份到云端</button><button id="restore" hidden>恢复云存档</button></div>
+        <div class="save-transfer"><button id="exportSave">导出进度</button><button id="importSave">导入进度</button><input hidden type="file" id="saveFile" accept=".json,application/json"></div>
         <label class="name-field"><span>桌上昵称</span><input id="playerNameInput" maxlength="12" value="乐乐" autocomplete="nickname" readonly /></label>
         <div class="lobby-section-title"><span>选择模式</span><small>对局、训练与复盘互不打断</small></div>
         <div class="lobby-actions">
@@ -124,6 +125,6 @@
       <a href="https://m-league.jp/about/" target="_blank" rel="noreferrer">查看 M.LEAGUE 官方规则原文 ↗</a>
     </dialog>
 
-    <script src="./dist/game-app.js?v=7" defer></script>
+    <script src="./dist/game-app.js?v=8" defer></script>
   </body>
 </html>

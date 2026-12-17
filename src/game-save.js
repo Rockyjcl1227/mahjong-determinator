@@ -60,3 +60,28 @@ export function clearSession(storage) {
     // Ignore unavailable browser storage.
   }
 }
+
+// Only transfer replay inputs. Do not accept HTML, analysis or arbitrary metadata.
+export function portableSave(data) {
+  const invalid = () => { throw new Error("无法识别的半庄存档"); };
+  if (data?.version !== 2 || ![1,2].includes(data.policy ?? 1)
+      || !Number.isInteger(data.seed) || data.seed !== (data.seed >>> 0)
+      || ![0,1,2,3].includes(data.qijia) || !Array.isArray(data.actions)
+      || data.actions.length > 2000) invalid();
+  const save = createSession(data.seed,data.qijia);
+  save.policy = data.policy ?? 1;
+  save.actions = data.actions.map(action => {
+    if (!validAction(action)) invalid();
+    const {type,tile,meld} = action;
+    if (type === "discard") {
+      if (typeof tile !== "string" || !/^(?:[mps][0-9]|z[1-7])_?$/.test(tile)) invalid();
+      return {type,tile,riichi:action.riichi === true};
+    }
+    if (type === "call" || type === "kan") {
+      if (typeof meld !== "string" || !/^[mpsz][0-9+=-]{3,5}$/.test(meld)) invalid();
+      return {type,meld};
+    }
+    return {type};
+  });
+  return save;
+}

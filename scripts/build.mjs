@@ -14,6 +14,7 @@ await build({
   platform: "browser",
   target: ["es2020"],
   minify: true,
+  define: { __COMPACT_TILES__: JSON.stringify(Boolean(process.env.VERCEL)) },
   sourcemap: true,
   legalComments: "eof",
 });
@@ -39,6 +40,7 @@ await Promise.all([
   cp("THIRD_PARTY_NOTICES.md", "dist/THIRD_PARTY_NOTICES.md"),
   ...["majiang-ai", "majiang-core"].map(pkg => cp("node_modules/@kobalab/" + pkg + "/LICENSE", "dist/" + pkg + "-LICENSE.txt")),
   cp("public", "dist/public", { recursive: true }),
+  cp("assets/compact", "dist/compact", {recursive:true}),
 ]);
 
 const workerSource = `
