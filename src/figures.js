@@ -54,5 +54,6 @@ export function portrait(id, yaw = 0) {
   oval(0,29,26,3,6,2,gold);
   oval(0,83,27,5,5,4,gold);
   ctx.putImageData(pixels,0,0);
-  return canvas.toDataURL();
+  const bytes=Uint8Array.from(atob(canvas.toDataURL().split(",")[1]), ch=>ch.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
 }

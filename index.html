@@ -13,7 +13,7 @@
     <meta name="twitter:description" content="规范日麻牌桌、三家独立 AI、对手读牌与完整 M.LEAGUE 东南战。" />
     <meta name="twitter:image" content="__SITE_ORIGIN__/public/og-v2.png" />
     <title>AKAGI ARENA · M.LEAGUE AI 麻将</title>
-    <link rel="stylesheet" href="./styles.css?v=6" />
+    <link rel="stylesheet" href="./styles.css?v=7" />
   </head>
   <body>
     <div class="ambient-lights" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -39,7 +39,7 @@
         <div class="match-stat"><span>供托</span><b id="riichiValue">0</b></div>
         <div class="match-stat"><span>余牌</span><b id="wallValue">70</b></div>
         <div class="dora-stat"><span>宝牌指示</span><div id="doraTiles">—</div></div>
-        <label class="speed-control"><span>速度</span><select id="speedSelect" aria-label="AI 打牌速度"><option value="0.25">高速</option><option value="0.7" selected>标准</option><option value="1.5">慢速</option></select></label>
+        <label class="speed-control"><span>速度</span><select id="speedSelect" aria-label="AI 打牌速度"><option value="0.12">高速</option><option value="0.5" selected>标准</option><option value="1.5">慢速</option></select></label>
       </section>
 
       <section class="table-column">
@@ -63,7 +63,7 @@
 
         <div class="table-control-strip">
           <button class="tactical-open" id="coachToggle" type="button"><i>策</i><span><b>AI 战术台</b><small>推荐依据与对手读牌</small></span></button>
-          <div class="engine-status"><span><i></i> 赤木</span><span><i></i> 傀</span><span><i></i> 瓦西子</span><b>三个独立引擎实例</b></div>
+          <button id="focusTable" aria-pressed="false">专注模式</button><div class="engine-status" hidden><span><i></i> 赤木</span><span><i></i> 傀</span><span><i></i> 瓦西子</span><b>三个独立引擎实例</b></div>
           <label class="autoplay-control"><span><b>AI 托管</b><small>四家自动打完半庄</small></span><span class="switch"><input type="checkbox" id="autoplayToggle" /><span></span></span></label>
         </div>
       </section>
@@ -81,13 +81,14 @@
         <div id="rivals"></div>
         </div>
         <div class="identity-line"><span id="identityIcon">游</span><div><b id="identityStatus">正在确认登录身份…</b><small id="identityDetail">牌局会先保存在本机</small></div></div>
+        <div id="cloudControls" hidden><a id="authLink" target="_top" href="/signin-with-chatgpt?return_to=/">ChatGPT 登录</a><button id="backup" hidden>备份到云端</button><button id="restore" hidden>恢复云存档</button></div>
         <label class="name-field"><span>桌上昵称</span><input id="playerNameInput" maxlength="12" value="乐乐" autocomplete="nickname" readonly /></label>
         <div class="lobby-section-title"><span>选择模式</span><small>对局、训练与复盘互不打断</small></div>
         <div class="lobby-actions">
           <button class="lobby-action action-continue" id="continueMatchButton" type="button"><i>续</i><span><b>继续上次半庄</b><small id="continueMatchDetail">读取保存进度</small></span><em>继续</em></button>
           <button class="lobby-action action-new" id="startMatchButton" type="button"><i>战</i><span><b>开启新的半庄</b><small>M.LEAGUE 四麻 · 25,000 点起</small></span><em>开始</em></button>
-          <button class="lobby-action action-training" id="trainingModeButton" type="button"><i>练</i><span><b>何切训练</b><small>单巡牌效判断 · 即时比较 AI 选择</small></span><em>训练</em></button>
-          <button class="lobby-action action-review" id="reviewModeButton" type="button"><i>研</i><span><b>AI 牌局复盘</b><small>检查最近决策、鸣牌与风险取舍</small></span><em>复盘</em></button>
+          <button class="lobby-action action-training" id="trainingModeButton" type="button"><i>练</i><span><b>何切训练</b><small>204 题 · 错题重练 · 好友同题</small></span><em>训练</em></button>
+          <button class="lobby-action action-review" id="reviewModeButton" type="button"><i>研</i><span><b>AI 牌局复盘</b><small>选手牌风对照 · 逐巡看进张</small></span><em>复盘</em></button>
         </div>
         <div class="ai-boundary-note"><b>AI 决策边界</b><span>三家是独立实例，只能看到自己的手牌、按顺序公开的牌河与副露；不会读取你的暗牌或预知牌山。每个新半庄都会重新随机洗牌、配牌与定座。</span></div>
       </div>
@@ -101,7 +102,7 @@
           <div class="training-hand" id="trainingHand"></div>
           <div class="training-result" id="trainingResult"><span>选择一张牌后显示分析</span></div>
         </div>
-        <footer><button id="nextTrainingButton">下一题</button><button data-feature-close="training">返回大厅</button></footer>
+        <footer><button id="sharePuzzle">邀请好友同题</button><button id="retryPuzzle">重练错题</button><button id="nextTrainingButton">下一题</button><button data-feature-close="training">返回大厅</button></footer>
       </div>
     </section>
 
@@ -122,6 +123,6 @@
       <a href="https://m-league.jp/about/" target="_blank" rel="noreferrer">查看 M.LEAGUE 官方规则原文 ↗</a>
     </dialog>
 
-    <script src="./dist/game-app.js?v=6" defer></script>
+    <script src="./dist/game-app.js?v=7" defer></script>
   </body>
 </html>

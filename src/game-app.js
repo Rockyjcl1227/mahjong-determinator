@@ -1,3 +1,4 @@
+import { practiceBank, styleMatch } from "./practice.js";
 import { portrait } from "./figures.js";
 const figures = [null, ...[1,2,3].map(id=>portrait(id,(2-id)*.15))];
 import Majiang from "@kobalab/majiang-core";
@@ -49,8 +50,6 @@ let resultCountdownTimer = null;
 let resultCountdown = 5;
 let resultLocked = false;
 let playerName = HUMAN_NAME;
-let cloudAvailable = false;
-let cloudSyncTimer = null;
 let trainingProblemIndex = 0;
 let decisionRecoveryTimer = null;
 let decisionWatchdog = null;
@@ -112,69 +111,53 @@ function saveProfile() {
   }
   $("#accountChip span").textContent = name;
   $("#accountChip i").textContent = name.slice(0, 1);
-  if (cloudAvailable) {
-    fetch("/api/profile", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ nickname: name }),
-    }).catch(() => {});
-  }
-}
-
-function validCloudSession(value) {
-  const storage = { getItem: () => JSON.stringify(value) };
-  return loadSession(storage);
-}
-
-function syncSessionToCloud() {
-  if (!cloudAvailable || !activeSession) return;
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => {
-    fetch("/api/session", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ session: activeSession }),
-    }).catch(() => {});
-  }, 220);
-}
-
-function clearCloudSession() {
-  if (!cloudAvailable) return;
-  fetch("/api/session", { method: "DELETE" }).catch(() => {});
 }
 
 async function hydrateIdentityAndCloud() {
   try {
-    const me = await fetch("/api/me", { cache: "no-store" }).then((response) => response.json());
-    cloudAvailable = Boolean(me.authenticated && me.cloud);
-    if (me.authenticated) {
-      $("#identityIcon").textContent = "已";
-      $("#identityStatus").textContent = "已通过 ChatGPT 身份登录";
-      $("#identityDetail").textContent = cloudAvailable
-        ? `${me.email || "当前用户"} · 云端续局已开启`
-        : `${me.email || "当前用户"} · 使用本机保存`;
-    } else {
-      $("#identityStatus").textContent = "本地试玩档案";
-      $("#identityDetail").textContent = "登录后可跨设备继续半庄";
-    }
-    if (!cloudAvailable) return;
-
-    const sessionData = await fetch("/api/session", { cache: "no-store" })
-      .then((response) => response.json());
-    const cloudSession = validCloudSession(sessionData.session);
-    const localSession = loadSession(window.localStorage);
-    if (cloudSession && (!localSession || String(cloudSession.updatedAt || "") > String(localSession.updatedAt || ""))) {
-      persistSession(window.localStorage, cloudSession);
+    const me = await fetch("/api/me", {cache:"no-store"}).then(r=>r.json());
+    if(me.authenticated && !me.cloud) throw Error();
+    $("#cloudControls").hidden = false;
+    $("#identityStatus").textContent = me.authenticated ? "已登录 ChatGPT" : "游客模式";
+    $("#identityDetail").textContent = me.authenticated ? "本机自动保存，可手动备份一份半庄进度" : "可直接玩，登录后可跨设备备份";
+    if(me.authenticated){
+      $("#identityIcon").textContent="已";
+      $("#authLink").href="/signout-with-chatgpt?return_to=/";
+      $("#authLink").textContent="退出登录";
+      $("#backup").hidden=$("#restore").hidden=!me.cloud;
     }
   } catch {
-    $("#identityStatus").textContent = "本地试玩档案";
-    $("#identityDetail").textContent = "对局进度与最近一次完赛记录保存在此浏览器";
-  } finally {
-    showLobby();
+    $("#identityStatus").textContent = "本机档案";
+    $("#identityDetail").textContent = "进度保存在此浏览器";
   }
 }
 
+async function transferSave(upload) {
+  const status=$("#identityDetail");
+  const local=loadSession(localStorage);
+  if(upload && !local){ status.textContent="请先开始半庄"; return; }
+  if(!confirm(upload?"将当前半庄的牌局种子和操作记录上传，替换云端备份？":"用云端备份替换本机进度并继续游戏？")) return;
+  $("#backup").disabled=$("#restore").disabled=true;
+  try {
+    const r=await fetch("/api/session",upload?{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(local)}:{cache:"no-store"});
+    if(!r.ok) throw Error();
+    if(upload){ status.textContent="已备份 "+local.actions.length+" 次决策";return; }
+    const data=await r.json();
+    const save=loadSession({getItem:()=>JSON.stringify(data.session)});
+    if(!save){status.textContent="没有可恢复的云存档";return;}
+    save.autoplay=false;
+    persistSession(localStorage,save);
+    if(loadSession(localStorage)?.updatedAt!==save.updatedAt) throw Error();
+    hideLobby();
+    startNewGame({resume:true});
+  } catch {status.textContent="存档操作失败，请检查登录状态和网络";}
+  finally {$("#backup").disabled=$("#restore").disabled=false;}
+}
+$("#backup").onclick=()=>transferSave(true);
+$("#restore").onclick=()=>transferSave(false);
+
 function openTacticalDrawer() {
+  renderCoach(); renderAIRoster(); renderEventLog();
   elements.tacticalDrawer?.classList.add("open");
 }
 
@@ -204,6 +187,11 @@ const TRAINING_PROBLEMS = [
   { hand: "m123456p678s23789", round: "南二局 · 第 10 巡", note: "愚形改良与速度平衡" },
 ];
 
+TRAINING_PROBLEMS.push(...practiceBank());
+const mistakes = new Set();
+try {
+  for(const i of JSON.parse(localStorage.getItem("arena:missed")||"[]")) if(Number.isInteger(i)&&TRAINING_PROBLEMS[i]) mistakes.add(i);
+} catch {}
 function trainingChoices(shoupai) {
   const entries = tilesFromShoupai(shoupai);
   const choices = [];
@@ -230,10 +218,13 @@ function renderTrainingProblem() {
   const shoupai = Majiang.Shoupai.fromString(problem.hand);
   const choices = trainingChoices(shoupai);
   const best = choices[0];
-  $("#trainingRound").textContent = problem.round;
+  $("#trainingRound").textContent = (trainingProblemIndex+1)+" / "+TRAINING_PROBLEMS.length+" · "+problem.round;
+  $("#sharePuzzle").textContent="邀请好友同题";
+  $("#retryPuzzle").textContent="错题 "+mistakes.size;
+  $("#trainingHand").dataset.answered="";
   $("#trainingPrompt").textContent = `${problem.note}：你会切哪张？`;
   $("#trainingHand").innerHTML = tilesFromShoupai(shoupai).map((entry) => `<button data-training-discard="${entry.code}" aria-label="切${tileName(entry.code)}">${tileHTML(entry.code, { small: true })}</button>`).join("");
-  $("#trainingResult").innerHTML = '<span>选择一张牌后显示分析</span>';
+  $("#trainingResult").textContent = trainingProblemIndex===shared && choices.some(c=>c.tile===invitePick) ? "好友已出题，答完揭晓双方选择" : "答题后分享链接，可与好友比较首次选择";
   $("#trainingHand").dataset.best = best?.discard || "";
   $("#trainingHand").dataset.choices = JSON.stringify(choices);
 }
@@ -269,6 +260,7 @@ function renderReview() {
   }).join("")}</div>` : "";
   $("#reviewContent").innerHTML = session ? `
     <div class="review-hero"><span>AI 综合印象</span><h3>${grade}</h3><p>这是基于你的已保存操作生成的阶段性评价，不读取任何未公开的对手暗牌。</p></div>
+    <p class="style-report">${styleMatch(actions)}<br>2024–25 常规赛参考　<a href="https://jankaku.com/m-league/rankings/furo-rate/2024-25" target="_blank" rel="noopener">副露率</a> · <a href="https://jankaku.com/m-league/rankings/riichi-rate/2024-25" target="_blank" rel="noopener">立直率</a></p>
     <div class="review-metrics"><div><b>${actions.length}</b><span>已记录决策</span></div><div><b>${discards.length}</b><span>舍牌</span></div><div><b>${calls.length}</b><span>吃碰杠</span></div><div><b>${passes.length}</b><span>主动跳过</span></div></div>
     <div class="review-insights"><article><b>进攻节奏</b><p>${riichi ? `已完成 ${riichi} 次立直宣言，门清收益意识明确。` : "暂未记录立直，后续会重点观察门清与副露之间的取舍。"}</p></article><article><b>决策边界</b><p>进张按自手和公开牌计算。危险指数仅针对已立直的对手，不能排除默听。</p></article><article><b>当前建议</b><p>${calls.length ? "副露前继续比较向听推进和打点损失，不要只看能不能鸣牌。" : "保持门清的同时，注意不要为了立直牺牲过多有效牌。"}</p></article></div>
     ${momentHTML}
@@ -284,6 +276,7 @@ function openReview() {
 function closeFeature(name) {
   const overlay = name === "training" ? $("#trainingOverlay") : $("#reviewOverlay");
   if (overlay) overlay.hidden = true;
+  if (name==="training" && new URLSearchParams(location.search).has("practice")) history.replaceState(null,"",location.pathname);
 }
 
 function tileHTML(code, options = {}) {
@@ -445,7 +438,7 @@ function estimatedWallCopies(unseenCopies, ownPlayer) {
   const opponentConcealed = [0, 1, 2, 3]
     .filter((seat) => seat !== ownPlayer.seat)
     .reduce((sum, seat) => sum + concealedTileCount(game.model.shoupai[seat]), 0);
-  const unknownPool = liveWall + opponentConcealed;
+  const unknownPool = liveWall + opponentConcealed + 14 - (game.model.shan.baopai?.length || 0);
   return unknownPool ? unseenCopies * liveWall / unknownPool : 0;
 }
 
@@ -472,6 +465,7 @@ function ownHandHTML(player) {
   const entries = tilesFromShoupai(player.shoupai);
   const activeDecision = decision || human?.pending;
   const canDiscard = activeDecision && ["self-turn", "post-call"].includes(activeDecision.kind);
+  const previews = new Map();
   const selectableDiscards = riichiMode
     ? (activeDecision?.riichiTiles || [])
     : (activeDecision?.legalDiscards || []);
@@ -483,12 +477,17 @@ function ownHandHTML(player) {
       discard: legalDiscard || entry.discard,
       drawn: entry.drawn,
       disabled: !legal,
-      recommended: adviceEnabled && legal && activeDecision.recommendation === legalDiscard,
+      recommended: adviceEnabled && !document.body.classList.contains("focused") && legal && activeDecision.recommendation === legalDiscard,
     });
     if (!legal) return tile;
     let preview = "";
     try {
-      preview = waitPreviewHTML(player, legalDiscard);
+      const key = legalDiscard.slice(0,2);
+      if (!previews.has(key)) {
+        const candidate = activeDecision.candidates?.find(c=>c.discard===legalDiscard);
+        previews.set(key, candidate && candidate.shanten!==0 ? "" : waitPreviewHTML(player,legalDiscard));
+      }
+      preview = previews.get(key);
     } catch {
       // Waiting-tile analysis is optional; it must never block a legal discard.
     }
@@ -974,6 +973,7 @@ function renderResult() {
 }
 
 function render() {
+  if (replaying) { renderDecisionDock(); return; }
   renderMatchStrip();
   // Keep controls actionable even if an optional table visualization fails.
   renderDecisionDock();
@@ -982,9 +982,9 @@ function render() {
   } catch (error) {
     console.error("table render recovered", error);
   }
-  renderCoach();
-  renderAIRoster();
-  renderEventLog();
+  if (elements.tacticalDrawer.classList.contains("open")) {
+    renderCoach(); renderAIRoster(); renderEventLog();
+  }
   renderResult();
 }
 
@@ -1059,7 +1059,6 @@ function gameView() {
       replayQueue = [];
       if (activeSession) persistSession(window.localStorage, activeSession, "akagi:last");
       clearSession(window.localStorage);
-      clearCloudSession();
       setSaveBadge("半庄已结算", "complete");
       render();
     },
@@ -1086,6 +1085,7 @@ function submitHuman(action, record = true) {
   const recordedAction = record && activeSession ? {
     ...action,
     context: {
+      auto: autoplay, handId: game._paipu?.log?.length,
       round: roundLabel(game.model),
       honba: Number(game.model.changbang || 0),
       turn: Math.max(1, riverTiles(game.model.he[human._menfeng]).length + 1),
@@ -1106,7 +1106,6 @@ function submitHuman(action, record = true) {
     persistSession(window.localStorage, activeSession);
   } else if (accepted && record) {
     setSaveBadge("进度已自动保存", "saved");
-    syncSessionToCloud();
   }
   return accepted;
 }
@@ -1174,9 +1173,9 @@ function freshSeed() {
 
 function handleAIThought(id, thought) {
   aiThoughts.set(id, thought);
-  if (!replaying) {
+  if (!replaying && elements.tacticalDrawer.classList.contains("open")) {
     renderAIRoster();
-    if (!decision) renderTable();
+    // The engine view renders the actual event, once the move is committed.
   }
 }
 
@@ -1211,7 +1210,6 @@ function startNewGame({ resume = false } = {}) {
     const seed = freshSeed();
     activeSession = createSession(seed, seed % 4, autoplay);
     persistSession(window.localStorage, activeSession);
-    syncSessionToCloud();
     replayQueue = [];
     replaying = false;
     setSaveBadge("新半庄已自动保存", "saved");
@@ -1339,8 +1337,15 @@ $("#trainingHand").addEventListener("click", (event) => {
   if (!selected) return;
   const ties = choices.filter(c => c.shanten === best.shanten && c.outs === best.outs);
   const optimal = ties.includes(selected);
+  if (!$("#trainingHand").dataset.answered) {
+    $("#trainingHand").dataset.answered=selected.tile;
+    if(optimal) mistakes.delete(trainingProblemIndex); else mistakes.add(trainingProblemIndex);
+    $("#retryPuzzle").textContent="错题 "+mistakes.size;
+    try {localStorage.setItem("arena:missed",JSON.stringify([...mistakes]));} catch {}
+  }
+  const friend = shared === trainingProblemIndex && choices.find(c=>c.tile===invitePick);
   const describe = c => shantenLabel(c.shanten) + " · " + c.waits.length + " 种 " + c.outs + " 张";
-  $("#trainingResult").innerHTML = `<div class="${optimal ? "is-good" : "is-review"}"><b>${optimal ? "牌效最优" : "还有更快的选择"} · 切 ${tileName(selected.tile)}</b><span>${describe(selected)} ｜ 有效牌 ${selected.waits.map(tileName).join("、") || "无"}</span><span>最优切牌 ${ties.map(c=>tileName(c.tile)).join(" / ")} ｜ ${describe(best)}</span></div>`;
+  $("#trainingResult").innerHTML = `<div class="${optimal ? "is-good" : "is-review"}"><b>${optimal ? "牌效最优" : "还有更快的选择"} · 切 ${tileName(selected.tile)}</b><span>${describe(selected)} ｜ 有效牌 ${selected.waits.map(tileName).join("、") || "无"}</span><span>最优切牌 ${ties.map(c=>tileName(c.tile)).join(" / ")} ｜ ${describe(best)}</span>${friend?`<span>好友切 ${tileName(friend.tile)} ｜ ${describe(friend)} ｜ ${friend.shanten===selected.shanten?`进张相差 ${Math.abs(friend.outs-selected.outs)} 张`:`相差 ${Math.abs(friend.shanten-selected.shanten)} 向听`}</span>`:""}</div>`;
 });
 document.querySelectorAll("[data-feature-close]").forEach((button) => button.addEventListener("click", () => closeFeature(button.dataset.featureClose)));
 $("#reviewContinueButton").addEventListener("click", () => {
@@ -1378,7 +1383,6 @@ elements.autoplay.addEventListener("change", () => {
   if (activeSession) {
     activeSession.autoplay = autoplay;
     persistSession(window.localStorage, activeSession);
-    syncSessionToCloud();
   }
   renderDecisionDock();
   scheduleAutoplay();
@@ -1387,6 +1391,7 @@ elements.autoplay.addEventListener("change", () => {
 elements.advice.addEventListener("change", () => {
   adviceEnabled = elements.advice.checked;
   renderCoach();
+  renderDecisionDock();
   renderTable();
 });
 
@@ -1397,12 +1402,12 @@ elements.rulesDialog.addEventListener("click", (event) => {
 });
 
 window.addEventListener("keydown", (event) => {
-  if (event.target.matches("input, select, button")) return;
+  if (!elements.lobby.classList.contains("hidden") || event.target.matches("input, select, button")) return;
   if (event.key.toLowerCase() === "r" && decision?.riichiTiles?.length) {
     riichiMode = !riichiMode;
-    renderDecisionDock();
+    renderDecisionDock(); renderTable();
   }
-  if (event.code === "Space") {
+  if (event.code === "Space" && !document.body.classList.contains("focused") && adviceEnabled && !riichiMode) {
     event.preventDefault();
     submitRecommended();
   }
@@ -1416,3 +1421,34 @@ $("#accountChip i").textContent = playerName.slice(0, 1);
 showLobby();
 hydrateIdentityAndCloud();
 startDecisionWatchdog();
+
+$("#focusTable").onclick=()=>{
+  const active=document.body.classList.toggle("focused");
+  $("#focusTable").setAttribute("aria-pressed",String(active));
+  renderTable();
+  $("#focusTable").textContent=active?"恢复提示":"专注模式";
+};
+$("#sharePuzzle").onclick=async()=>{
+  const first=$("#trainingHand").dataset.answered;
+  const url=location.origin+location.pathname+"?practice="+(trainingProblemIndex+1)+(first?"&pick="+first:"");
+  try {await navigator.clipboard.writeText(url);$("#sharePuzzle").textContent="链接已复制";}
+  catch {prompt("复制同题链接",url);}
+};
+$("#retryPuzzle").onclick=()=>{
+  if(!mistakes.size){$("#trainingResult").textContent="目前没有错题";return;}
+  trainingProblemIndex=[...mistakes].find(i=>i>trainingProblemIndex) ?? mistakes.values().next().value;
+  renderTrainingProblem();
+};
+const invitePick=new URLSearchParams(location.search).get("pick");
+const shared=Number(new URLSearchParams(location.search).get("practice"))-1;
+if(Number.isInteger(shared)&&TRAINING_PROBLEMS[shared]){
+  trainingProblemIndex=shared;
+  openTraining();
+}
+const tileCache=new Set(["/public/tiles/Back.png"]);
+for(const suit of "mpsz") for(let i=suit==="z"?1:0;i<=(suit==="z"?7:9);i++) tileCache.add(tileAsset(suit+i));
+for(const src of tileCache) {
+  const image=new Image();
+  image.fetchPriority="low";
+  image.src=src;
+}

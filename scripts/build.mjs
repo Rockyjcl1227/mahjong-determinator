@@ -10,6 +10,7 @@ await build({
   format: "iife",
   platform: "browser",
   target: ["es2020"],
+  minify: true,
   sourcemap: true,
   legalComments: "eof",
 });
@@ -24,6 +25,7 @@ const [html, css, javascript, socialCard, tileEntries] = await Promise.all([
 ]);
 
 const workerSource = `
+${await readFile("src/cloud.js","utf8")}
 const HTML = ${JSON.stringify(html)};
 const CSS = ${JSON.stringify(css)};
 const JAVASCRIPT = ${JSON.stringify(javascript.replace(/\n\/\/# sourceMappingURL=.*$/, ""))};
@@ -49,8 +51,9 @@ function decodeBase64(value) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) return cloud(request,env.DB);
     if (url.pathname === "/" || url.pathname === "/index.html") {
       return response(request, HTML.replaceAll("__SITE_ORIGIN__", url.origin), "text/html; charset=utf-8", "no-cache");
     }
